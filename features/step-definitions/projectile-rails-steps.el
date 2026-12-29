@@ -208,7 +208,9 @@ echo \"answer: $answer.\"
               (accept-process-output process 0.1)))
           (execute-kbd-macro (vconcat answer (kbd "RET")))
           (with-timeout (5 (error "The generator got no answer: %s" (buffer-string)))
-            (while (process-live-p process)
+            ;; The buffer loses its process once all the output is read, which
+            ;; can be after the process exits.
+            (while (get-buffer-process (current-buffer))
               (accept-process-output process 0.1))))))
 
 (Given "\\(?:directory\\|file\\) \"\\(.*\\)\" exists"
