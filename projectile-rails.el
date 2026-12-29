@@ -297,6 +297,32 @@ When t, the new file snippets will be expanded with the magic comment
   :group 'projectile-rails
   :type 'boolean)
 
+(defcustom projectile-rails-snippets
+  '(("/app/[^/]+/concerns/\\(.+\\)\\.rb\\'" . "module %s\n  extend ActiveSupport::Concern\n  $0\nend")
+    ("/app/controllers/\\(.+\\)\\.rb\\'" . "class %s < ${1:ApplicationController}\n$2\nend")
+    ("/app/jobs/\\(.+\\)\\.rb\\'" . "class %s < ${1:ApplicationJob}\n$2\nend")
+    ("/spec/[^/]+/\\(.+\\)_spec\\.rb\\'" . "require '${1:rails_helper}'\n\nRSpec.describe %s do\n  $0\nend")
+    ("/app/models/\\(.+\\)\\.rb\\'" . projectile-rails--snippet-for-model)
+    ("/app/helpers/\\(.+\\)_helper\\.rb\\'" . "module %sHelper\n$1\nend")
+    ("/lib/\\(.+\\)\\.rb\\'" . projectile-rails--snippet-for-lib)
+    ("/app/[^/]+/\\(.+\\)\\.rb\\'" . projectile-rails--snippet-for-class))
+  "Snippets inserted in new ruby files, as a list of (REGEXP . SNIPPET).
+
+The first entry whose REGEXP matches the path of the file is used.
+The path is relative to the root of the project and starts with a
+slash. The first group of REGEXP is the part of the path that names
+the constant, for example \"foo/bar\".
+
+SNIPPET is either a string in the yasnippet format, in which every
+\"%s\" is replaced with the constant (\"Foo::Bar\"), or a function called
+with the first group of REGEXP. The function returns the snippet, or
+nil to leave the file empty.
+
+See `projectile-rails-nested-snippet' to put the constant inside its
+modules."
+  :group 'projectile-rails
+  :type '(alist :key-type regexp :value-type (choice string function)))
+
 (defcustom projectile-rails-compilation-buffer-maximum-size 500
   "Limit the size of the buffer used for rails server output.
 The maximum size (in lines) of the compilation buffer used by
@@ -1001,9 +1027,11 @@ and `auto-insert-mode' enabled."
   "Called right after buffer is populate with snippet by Auto-insert mode."
   (yas-expand-snippet (buffer-string) (point-min) (point-max) '((yas-indent-line 'nothing))))
 
-(defun projectile-rails--snippet-for-module (main-definition name)
-  "Return snippet as string for a file containing a Rails module.
-Construct the snippet using MAIN-DEFINITION and components from NAME."
+(defun projectile-rails-nested-snippet (definition name)
+  "Return a snippet with DEFINITION nested in the modules of NAME.
+DEFINITION is the line that opens the constant, in which \"%s\" is
+replaced with its name, for example \"class %s < ApplicationJob\".
+NAME is a path such as \"foo/bar\"."
   (let* ((parts (projectile-rails-classify name))
          (indent-char (if indent-tabs-mode ?\t ? ))
          (definitions (s-join
@@ -1022,7 +1050,8 @@ Construct the snippet using MAIN-DEFINITION and components from NAME."
          (snippet-end (concat (make-string (* tab-width (length parts)) indent-char) "$2\n"))
          (format-string (concat
                          definitions
-                         main-definition
+                         definition
+                         "\n"
                          snippet-end
                          definition-clojure)))
     (format format-string (-last-item parts))))
@@ -1035,38 +1064,23 @@ Construct the snippet using MAIN-DEFINITION and components from NAME."
      "class %s < ${1:ActiveRecord::Base}\n$2\nend")
    (s-join "::" (projectile-rails-classify name))))
 
+(defun projectile-rails--snippet-for-lib (name)
+  "Return snippet as string for a file under lib/ with NAME."
+  (projectile-rails-nested-snippet "${1:module} %s" name))
+
+(defun projectile-rails--snippet-for-class (name)
+  "Return snippet as string for a file containing a class with NAME."
+  (projectile-rails-nested-snippet "${1:class} %s" name))
+
 (defun projectile-rails-corresponding-snippet ()
-  "Expand snippet appropriate for the current Rails file.
-Call `projectile-rails--expand-snippet' with a snippet
-corresponding to the current file."
-  (let* ((name (concat "/" (file-relative-name (buffer-file-name) (projectile-rails-root))))
-         (snippet
-          (cond ((string-match "/app/[^/]+/concerns/\\(.+\\)\\.rb$" name)
-                 (format
-                  "module %s\n  extend ActiveSupport::Concern\n  $0\nend"
-                  (s-join "::" (projectile-rails-classify (match-string 1 name)))))
-                ((string-match "/app/controllers/\\(.+\\)\\.rb$" name)
-                 (format
-                  "class %s < ${1:ApplicationController}\n$2\nend"
-                  (s-join "::" (projectile-rails-classify (match-string 1 name)))))
-                ((string-match "/app/jobs/\\(.+\\)\\.rb$" name)
-                 (format
-                  "class %s < ${1:ApplicationJob}\n$2\nend"
-                  (s-join "::" (projectile-rails-classify (match-string 1 name)))))
-                ((string-match "/spec/[^/]+/\\(.+\\)_spec\\.rb$" name)
-                 (format
-                  "require '${1:rails_helper}'\n\nRSpec.describe %s do\n  $0\nend"
-                  (s-join "::" (projectile-rails-classify (match-string 1 name)))))
-                ((string-match "/app/models/\\(.+\\)\\.rb$" name)
-                 (projectile-rails--snippet-for-model (match-string 1 name)))
-                ((string-match "/app/helpers/\\(.+\\)_helper\\.rb$" name)
-                 (format
-                  "module %sHelper\n$1\nend"
-                  (s-join "::" (projectile-rails-classify (match-string 1 name)))))
-                ((string-match "/lib/\\(.+\\)\\.rb$" name)
-                 (projectile-rails--snippet-for-module "${1:module} %s\n" (match-string 1 name)))
-                ((string-match "/app/\\(?:[^/]+\\)/\\(.+\\)\\.rb$" name)
-                 (projectile-rails--snippet-for-module "${1:class} %s\n" (match-string 1 name))))))
+  "Return the snippet of `projectile-rails-snippets' for the current file."
+  (let* ((path (concat "/" (file-relative-name (buffer-file-name) (projectile-rails-root))))
+         (snippet (cl-loop for (regexp . snippet) in projectile-rails-snippets
+                           when (string-match regexp path)
+                           return (let ((name (match-string 1 path)))
+                                    (if (stringp snippet)
+                                        (s-replace "%s" (s-join "::" (projectile-rails-classify name)) snippet)
+                                      (funcall snippet name))))))
     (if (and snippet projectile-rails-expand-snippet-with-magic-comment)
         (format "# frozen_string_literal: true\n\n%s" snippet)
       snippet)))

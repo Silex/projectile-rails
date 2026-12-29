@@ -166,3 +166,6 @@ end")
 
 (After "@generator-question"
        (setq projectile-rails-custom-generate-command nil))
+
+(After "@custom-snippets"
+       (custom-reevaluate-setting 'projectile-rails-snippets))

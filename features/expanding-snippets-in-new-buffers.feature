@@ -147,6 +147,22 @@ Scenario: Opening a new helper
   end
   """
 
+@custom-snippets
+Scenario: Opening a new job with a customized snippet
+  Given jobs have a snippet nested in modules
+  When I turn on projectile-rails-mode
+  And I open the app file "app/jobs/admin/bar_job.rb"
+  Then disregarding whitespaces I should see:
+  """
+  # frozen_string_literal: true
+
+  module Admin
+    class BarJob < ApplicationJob
+
+    end
+  end
+  """
+
 Scenario: Disabling the feature
   When I turn on projectile-rails-mode
   And I turn off snippet expansion

@@ -78,6 +78,21 @@ If you have [yas-minor-mode or yas-global-mode](https://github.com/capitaomorte/
 
 Note: this variable controls whether `auto-insert-mode` is configured, that is if you set this variable to nil after you opened any rails file the snippets will still be inserted. In order to disable this feature in such scenarios just disable `auto-insert-mode` instead.
 
+The skeletons are in `projectile-rails-snippets`, a list of `(REGEXP . SNIPPET)` where the first
+match wins. To change one, add an entry in front. `%s` is replaced with the name of the class:
+```el
+(add-to-list 'projectile-rails-snippets
+             '("/app/jobs/\\(.+\\)\\.rb\\'" . "class %s < ApplicationJob\n  def perform\n    $0\n  end\nend"))
+```
+
+A snippet can also be a function. This one gives `module Foo` with `class Bar < ApplicationJob`
+inside instead of `class Foo::Bar < ApplicationJob`. The indentation follows `tab-width`:
+```el
+(add-to-list 'projectile-rails-snippets
+             '("/app/jobs/\\(.+\\)\\.rb\\'" . (lambda (name)
+                                                (projectile-rails-nested-snippet "class %s < ApplicationJob" name))))
+```
+
 #### ANSI Colors
 
 By default the buffer of the `projectile-rails-server-mode` is applying the ansi colors. If you find it slow you can disable it with:

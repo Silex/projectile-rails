@@ -77,6 +77,12 @@
        (lambda ()
          (setq projectile-rails-expand-snippet nil)))
 
+(Given "^jobs have a snippet nested in modules$"
+       (lambda ()
+         (add-to-list 'projectile-rails-snippets
+                      '("/app/jobs/\\(.+\\)\\.rb\\'" . (lambda (name)
+                                                         (projectile-rails-nested-snippet "class %s < ApplicationJob" name))))))
+
 (Given "^I turn off adding keywords"
        (lambda ()
          (setq projectile-rails-add-keywords nil)))
