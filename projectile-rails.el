@@ -1,4 +1,4 @@
-;;; projectile-rails.el --- Minor mode for Rails projects based on projectile-mode
+;;; projectile-rails.el --- Minor mode for Rails projects based on projectile-mode -*- lexical-binding: nil; -*-
 
 ;; Copyright (C) 2013 Adam Sokolnicki
 
@@ -35,7 +35,7 @@
 ;;
 ;;; Code:
 
-(eval-when-compile (require 'cl-lib))
+(require 'cl-lib)
 (require 'projectile)
 (require 'autoinsert)
 (require 'inf-ruby)
@@ -45,6 +45,11 @@
 (require 'rake)
 (require 'json)
 (require 'comint)
+
+(declare-function sql-comint "sql")
+(declare-function sql-get-product-feature "sql")
+(declare-function sql-set-product-feature "sql")
+(declare-function yas-expand-snippet "ext:yasnippet")
 
 (defgroup projectile-rails nil
   "Rails mode based on projectile."
@@ -149,7 +154,7 @@
 (defvar projectile-rails-keyword-face 'projectile-rails-keyword-face
   "Face name to use for keywords.")
 
-(defface projectile-rails-keyword-face '((t :inherit 'font-lock-keyword-face))
+(defface projectile-rails-keyword-face '((t :inherit font-lock-keyword-face))
   "Face to be used for higlighting the rails keywords."
   :group 'projectile-rails)
 
@@ -294,7 +299,7 @@ When set, this command will be used instead of a preloader."
 (defcustom projectile-rails-expand-snippet-with-magic-comment nil
   "Declare frozen string literals in every new ruby file.
 When t, the new file snippets will be expanded with the magic comment
-'frozen_string_literal: true'."
+\"# frozen_string_literal: true\"."
   :group 'projectile-rails
   :type 'boolean)
 
@@ -894,12 +899,12 @@ but consider `projectile-rails-root'."
      (when (inf-ruby--irb-needs-nomultiline-p)
        (setq rails-console-command (concat rails-console-command " -- --nomultiline --noreadline")))
 
-     (with-demoted-errors
-         (inf-ruby-console-run
-          (if (>= (or (car arg) 0) 4)
-              (read-string "rails console: " rails-console-command)
-            rails-console-command)
-          "rails"))
+     (with-demoted-errors "Error: %S"
+       (inf-ruby-console-run
+        (if (>= (or (car arg) 0) 4)
+            (read-string "rails console: " rails-console-command)
+          rails-console-command)
+        "rails"))
      (projectile-rails-mode +1))))
 
 ;; Shamelessly stolen from rinari.el
@@ -1021,8 +1026,8 @@ In order to expand snippet in newly created buffers variable
 `projectile-rails-expand-snippet' needs to be non-nil
 and `auto-insert-mode' enabled."
   (when (and projectile-rails-expand-snippet
-             (fboundp 'yas-expand-snippet)
-             (projectile-rails--setup-auto-insert))))
+             (fboundp 'yas-expand-snippet))
+    (projectile-rails--setup-auto-insert)))
 
 (defun projectile-rails-expand-yas-buffer ()
   "Called right after buffer is populate with snippet by Auto-insert mode."
