@@ -33,6 +33,10 @@ jobs:
     - uses: cask/setup-cask@3f143bc90edc2b8eb2ebde69bd59eeea4967975e
     - name: Install packages from Cask file
       run: cask
+    # The console and gem scenarios fail without it
+    - uses: ruby/setup-ruby@v1
+      with:
+        ruby-version: '3.4'
     - name: Compile
       run: make compile
     - name: Run tests
