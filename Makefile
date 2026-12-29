@@ -8,6 +8,10 @@ integration-test:
 ci-integration-test:
 	cask exec ecukes --quiet --tags ~@pending,~@no_ci
 
+compile:
+	cask exec emacs -Q -batch --eval "(setq byte-compile-error-on-warn t)" -f batch-byte-compile projectile-rails.el
+	rm projectile-rails.elc
+
 lint:
 	cask exec emacs -batch \
 	  --eval "(progn (require 'package) (add-to-list 'package-archives '(\"melpa\" . \"https://melpa.org/packages/\") t) (package-initialize) (package-refresh-contents))" \
@@ -16,4 +20,4 @@ lint:
 test: unit-test integration-test
 ci-test: unit-test ci-integration-test
 
-.PHONY: test ci-test lint
+.PHONY: test ci-test compile lint
