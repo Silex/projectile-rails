@@ -1524,7 +1524,9 @@ If file does not exist and ASK in not nil it will ask user to proceed."
 (defun projectile-rails-find-file-line (button)
   "Find file and goto line as described by BUTTON"
   (find-file (button-get button 'file))
-  (goto-line (string-to-number (button-get button 'line))))
+  ;; Emacs 30 and older warn about calling `goto-line' from Lisp
+  (with-no-warnings
+    (goto-line (string-to-number (button-get button 'line)))))
 
 (define-button-type 'projectile-rails-button
   'help-echo "mouse-2, RET: Goto line in file"
