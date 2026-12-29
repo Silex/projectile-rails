@@ -1659,14 +1659,13 @@ If file does not exist and ASK in not nil it will ask user to proceed."
     (define-key map (kbd "W") 'projectile-rails-find-webpack)
     (define-key map (kbd "a") 'projectile-rails-find-locale)
     (define-key map (kbd "@") 'projectile-rails-find-mailer)
-    (define-key map (kbd "!") 'projectile-rails-find-validator)
+    (define-key map (kbd "d") 'projectile-rails-find-validator)
     (define-key map (kbd "y") 'projectile-rails-find-layout)
     (define-key map (kbd "k") 'projectile-rails-find-rake-task)
     (define-key map (kbd "b") 'projectile-rails-find-job)
 
     (define-key map (kbd "z") 'projectile-rails-find-serializer)
     (define-key map (kbd "Z") 'projectile-rails-find-current-serializer)
-    ;; (define-key map (kbd "?") 'projectile-rails-find-validator)
 
     (define-key map (kbd "x") 'projectile-rails-extract-region)
     (define-key map (kbd "RET") 'projectile-rails-goto-file-at-point)

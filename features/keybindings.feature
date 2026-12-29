@@ -28,6 +28,7 @@ Feature: Keybindings
     And  key "C-c r e" should be mapped to "projectile-rails-find-environment"
     And  key "C-c r @" should be mapped to "projectile-rails-find-mailer"
     And  key "C-c r y" should be mapped to "projectile-rails-find-layout"
+    And  key "C-c r d" should be mapped to "projectile-rails-find-validator"
 
   Scenario: Having the commands keybindings setup after enabling the mode
     Given I open the app file "app/models/foo.rb"
