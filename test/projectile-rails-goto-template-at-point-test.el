@@ -61,6 +61,18 @@
        (expect "json"
                (with-mock
                 (stub projectile-rails-current-line => "render 'users/index', :formats => [\"json\"]")
+                (projectile-rails-template-format "users/index")))
+       (expect "js"
+               (with-mock
+                (stub projectile-rails-current-line => "format.js { render 'users/index' }")
+                (projectile-rails-template-format "users/index")))
+       (expect "turbo_stream"
+               (with-mock
+                (stub projectile-rails-current-line => "format.turbo_stream { render 'users/index' }")
+                (projectile-rails-template-format "users/index")))
+       (expect "json"
+               (with-mock
+                (stub projectile-rails-current-line => "format.js { render 'users/index', formats: [:json] }")
                 (projectile-rails-template-format "users/index"))))
 
  (desc "projectile-rails-template-dir"

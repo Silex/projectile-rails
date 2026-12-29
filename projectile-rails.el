@@ -1400,10 +1400,13 @@ If called interactively will ask user for the PARTIAL-NAME."
 
 (defun projectile-rails-template-format (template)
   (let ((at-point-re "\\.\\([^./]+\\)\\.[^./]+$")
-        (at-line-re "formats\\(?:'\"\\|:\\)?\\s-*\\(?:=>\\)?\\s-*\\[[:'\"]\\([a-zA-Z0-9]+\\)['\"]?\\]"))
+        (at-line-re "formats\\(?:'\"\\|:\\)?\\s-*\\(?:=>\\)?\\s-*\\[[:'\"]\\([a-zA-Z0-9]+\\)['\"]?\\]")
+        (respond-to-re "\\_<format\\.\\([a-z_]+\\)"))
     (cond ((string-match at-point-re template)
            (match-string 1 template))
           ((string-match at-line-re (projectile-rails-current-line))
+           (match-string 1 (projectile-rails-current-line)))
+          ((string-match respond-to-re (projectile-rails-current-line))
            (match-string 1 (projectile-rails-current-line)))
           (t
            (when (string-match at-point-re (buffer-file-name))
@@ -1429,19 +1432,21 @@ If called interactively will ask user for the PARTIAL-NAME."
                  (projectile-rails-ff partial))))
 
 (defun projectile-rails-goto-template-at-point ()
-  "Visit a template or a partial under the point."
+  "Visit a template or a partial under the point.
+The format is assumed to be html when nothing around the point tells it.
+If there is no such template open the directory it should be in."
   (interactive)
   (let* ((template (projectile-rails-filename-at-point))
          (dir (projectile-rails-template-dir template))
          (name (projectile-rails-template-name template))
-         (format (projectile-rails-template-format template)))
-    (if format
-        (or (projectile-rails--goto-template-at-point dir name format)
-            (projectile-rails--goto-template-at-point (projectile-rails-expand-root "app/views/application/")
-                                                      name
-                                                      format))
-      (message "Could not recognize the template's format")
-      (dired dir))))
+         (format (or (projectile-rails-template-format template) "html")))
+    (or (projectile-rails--goto-template-at-point dir name format)
+        (projectile-rails--goto-template-at-point (projectile-rails-expand-root "app/views/application/")
+                                                  name
+                                                  format)
+        (progn
+          (message "Could not find the %s template %s" format name)
+          (dired dir)))))
 
 (defun projectile-rails-goto-gemfile ()
   "Visit Gemfile."

@@ -3,13 +3,37 @@ Feature: Going from a controller to a template at point
   As a user
   I want to be able to run projectile-rails command and jump to the template or partial at point
 
-  Scenario: Going from: format.html { render 'users/index' }
+  Scenario: Going from: render :new
     Given file "app/views/admin/users/new.html.haml" exists
     And I open the app file "app/controllers/admin/users_controller.rb"
     And I turn on projectile-rails-mode
     And I clear the buffer and insert:
     """
     render :new
+    """
+    And I place the cursor between ":ne" and "w"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/views/admin/users/new.html.haml"
+
+  Scenario: Going from: format.js { render :new }
+    Given file "app/views/admin/users/new.html.haml" exists
+    And file "app/views/admin/users/new.js.slim" exists
+    And I open the app file "app/controllers/admin/users_controller.rb"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+    format.js { render :new }
+    """
+    And I place the cursor between ":ne" and "w"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/views/admin/users/new.js.slim"
+
+  Scenario: Going from: render :newest, whose template does not exist
+    Given I open the app file "app/controllers/admin/users_controller.rb"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+    render :newest
     """
     And I place the cursor between ":ne" and "w"
     When I run "projectile-rails-goto-file-at-point"
