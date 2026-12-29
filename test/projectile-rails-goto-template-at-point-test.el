@@ -26,6 +26,10 @@
                (with-mock
                 (stub buffer-file-name => "users_controller.rb")
                 (projectile-rails-template-format "new")))
+       (expect nil
+               (with-mock
+                (stub buffer-file-name => "/home/me/my.app/app/controllers/users_controller.rb")
+                (projectile-rails-template-format "new")))
        (expect "html"
                (projectile-rails-template-format "users/index.html.erb"))
        (expect "js"

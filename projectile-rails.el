@@ -1399,7 +1399,7 @@ If called interactively will ask user for the PARTIAL-NAME."
   (-first-item (s-split "\\." (-last-item (s-split "/" template)))))
 
 (defun projectile-rails-template-format (template)
-  (let ((at-point-re "\\.\\([^.]+\\)\\.[^.]+$")
+  (let ((at-point-re "\\.\\([^./]+\\)\\.[^./]+$")
         (at-line-re "formats\\(?:'\"\\|:\\)?\\s-*\\(?:=>\\)?\\s-*\\[[:'\"]\\([a-zA-Z0-9]+\\)['\"]?\\]"))
     (cond ((string-match at-point-re template)
            (match-string 1 template))
