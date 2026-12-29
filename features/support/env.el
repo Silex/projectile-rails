@@ -163,3 +163,6 @@ end")
 
 (After "@finding-fixtures"
        (delete-fixture-files))
+
+(After "@generator-question"
+       (setq projectile-rails-custom-generate-command nil))

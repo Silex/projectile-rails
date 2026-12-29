@@ -1523,6 +1523,12 @@ If file does not exist and ASK in not nil it will ask user to proceed."
        'follow-link
        t))))
 
+(defun projectile-rails--generate-buffer-stop-input (buffer _message)
+  "Make BUFFER behave like a `compilation-mode' buffer."
+  (with-current-buffer buffer
+    (use-local-map compilation-mode-map)
+    (setq buffer-read-only t)))
+
 (defun projectile-rails-server-make-buttons ()
   (projectile-rails--log-buffer-make-buttons compilation-filter-start (point)))
 
@@ -1799,9 +1805,18 @@ Killing the buffer will terminate to server's process."
   (add-hook 'compilation-filter-hook 'projectile-rails-apply-ansi-color nil t)
   (projectile-rails-mode +1))
 
-(define-derived-mode projectile-rails-generate-mode projectile-rails-compilation-mode "Projectile Rails Generate"
-  "Mode for output of rails generate."
+(define-derived-mode projectile-rails-generate-mode comint-mode "Projectile Rails Generate"
+  "Mode for output of rails generate.
+It accepts input while the command runs, because Rails asks what to do
+with a file that already exists. After that the buffer is read-only and
+has the keys of `compilation-mode'."
+  (compilation-shell-minor-mode)
+  (setq buffer-read-only nil)
+  ;; Keeps the point after the question.
+  (setq-local compilation-scroll-output t)
+  (add-hook 'compilation-filter-hook 'projectile-rails-apply-ansi-color nil t)
   (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-make-buttons nil t)
+  (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-stop-input nil t)
   (projectile-rails-mode +1))
 
 (when (functionp 'discover-add-context-menu)

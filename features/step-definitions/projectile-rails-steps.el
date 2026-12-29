@@ -190,6 +190,27 @@
         (compilation-filter (get-buffer-process (current-buffer)) output)
         (run-hook-with-args 'compilation-finish-functions (current-buffer) "")))
 
+(Given "^the generator asks whether to overwrite \"\\(.+\\)\"$"
+       (lambda (filepath)
+         (let ((script (concat projectile-rails-test-app-path "tmp/generator")))
+           (f-write-text (format "printf '    conflict  %s\\n  Overwrite? [Yn] '
+read answer
+echo \"answer: $answer.\"
+" filepath)
+                         'utf-8 script)
+           (setq projectile-rails-custom-generate-command (concat "sh " script)))))
+
+(When "^I answer \"\\(.+\\)\" to the generator$"
+      (lambda (answer)
+        (let ((process (get-buffer-process (current-buffer))))
+          (with-timeout (5 (error "The generator did not ask: %s" (buffer-string)))
+            (while (not (string-match-p "Overwrite\\?" (buffer-string)))
+              (accept-process-output process 0.1)))
+          (execute-kbd-macro (vconcat answer (kbd "RET")))
+          (with-timeout (5 (error "The generator got no answer: %s" (buffer-string)))
+            (while (process-live-p process)
+              (accept-process-output process 0.1))))))
+
 (Given "\\(?:directory\\|file\\) \"\\(.*\\)\" exists"
        (lambda (filepath)
          (projectile-rails-test-touch-file filepath)))

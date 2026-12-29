@@ -50,6 +50,22 @@ Scenario: Using buttons
   And I press "RET"
   Then I am in file "spec/spec_helper.rb"
 
+@generator-question
+Scenario: Answering a question of the generator
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And file "spec/spec_helper.rb" exists
+  And the generator asks whether to overwrite "spec/spec_helper.rb"
+  When I run command "projectile-rails-generate" inputting "rspec:install"
+  And I switch to buffer "*projectile-rails-generate*"
+  And I answer "n" to the generator
+  Then I should see "answer: n."
+  And key "q" should be mapped to "quit-window"
+  And key "g" should be mapped to "recompile"
+  When I place the cursor between "conflict  spe" and "c"
+  And I press "RET"
+  Then I am in file "spec/spec_helper.rb"
+
 Scenario: Running generate with input 'as' should generate assets
   Given I open the app file "app/models/user.rb"
   And I turn on projectile-rails-mode
