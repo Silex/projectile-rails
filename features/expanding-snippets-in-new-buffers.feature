@@ -108,6 +108,16 @@ Scenario: Opening a new namespaced lib
   end
   """
 
+Scenario: Indenting a new namespaced lib
+  When I turn on projectile-rails-mode
+  And directory "lib/admin/" exists
+  And I open the app file "lib/admin/fooing.rb"
+  Then I should see:
+  """
+  module Admin
+    module Fooing
+  """
+
 Scenario: Opening a new spec
   When I turn on projectile-rails-mode
   And I open the app file "spec/models/bar_spec.rb"

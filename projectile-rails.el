@@ -39,6 +39,7 @@
 (require 'projectile)
 (require 'autoinsert)
 (require 'inf-ruby)
+(require 'ruby-mode)
 (require 'inflections)
 (require 'f)
 (require 'rake)
@@ -1027,27 +1028,33 @@ and `auto-insert-mode' enabled."
   "Called right after buffer is populate with snippet by Auto-insert mode."
   (yas-expand-snippet (buffer-string) (point-min) (point-max) '((yas-indent-line 'nothing))))
 
+(defun projectile-rails--snippet-indentation (depth)
+  "Return the indentation of a line of ruby nested DEPTH levels deep."
+  (let ((column (* depth ruby-indent-level)))
+    (if indent-tabs-mode
+        (concat (make-string (/ column tab-width) ?\t) (make-string (% column tab-width) ?\s))
+      (make-string column ?\s))))
+
 (defun projectile-rails-nested-snippet (definition name)
   "Return a snippet with DEFINITION nested in the modules of NAME.
 DEFINITION is the line that opens the constant, in which \"%s\" is
 replaced with its name, for example \"class %s < ApplicationJob\".
 NAME is a path such as \"foo/bar\"."
   (let* ((parts (projectile-rails-classify name))
-         (indent-char (if indent-tabs-mode ?\t ? ))
          (definitions (s-join
                        ""
                        (--map-indexed
-                        (let ((suffix (make-string (* tab-width (1+ it-index)) indent-char)))
+                        (let ((suffix (projectile-rails--snippet-indentation (1+ it-index))))
                           (s-lex-format "module ${it}\n${suffix}"))
                         (butlast parts))))
          (definition-clojure (s-join
                               "\n"
                               (nreverse
                                (--map-indexed
-                                (let ((prefix (make-string (* tab-width it-index) indent-char)))
+                                (let ((prefix (projectile-rails--snippet-indentation it-index)))
                                   (s-lex-format "${prefix}end"))
                                 parts))))
-         (snippet-end (concat (make-string (* tab-width (length parts)) indent-char) "$2\n"))
+         (snippet-end (concat (projectile-rails--snippet-indentation (length parts)) "$2\n"))
          (format-string (concat
                          definitions
                          definition

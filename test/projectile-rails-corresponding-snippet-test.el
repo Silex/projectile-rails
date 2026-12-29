@@ -23,6 +23,15 @@
                       (stub buffer-file-name => "/home/me/shop/engines/myapp/app/services/foo/bar.rb")
                       (stub projectile-rails-root => "/home/me/shop/")
                       (car (s-lines (projectile-rails-corresponding-snippet))))))
+       (desc "indentation with tabs"
+             (expect "module Foo\n    ${1:module} Bar\n\t$2\n    end\nend"
+                     (with-mock
+                      (stub buffer-file-name => "/home/me/shop/lib/foo/bar.rb")
+                      (stub projectile-rails-root => "/home/me/shop/")
+                      (let ((ruby-indent-level 4)
+                            (tab-width 8)
+                            (indent-tabs-mode t))
+                        (projectile-rails-corresponding-snippet)))))
        (desc "customized snippets"
              (expect "class Foo::BarJob # Foo::BarJob"
                      (with-mock
@@ -35,7 +44,8 @@
                      (with-mock
                       (stub buffer-file-name => "/home/me/shop/app/jobs/foo/bar_job.rb")
                       (stub projectile-rails-root => "/home/me/shop/")
-                      (let ((tab-width 2)
+                      (let ((ruby-indent-level 2)
+                            (tab-width 8)
                             (indent-tabs-mode nil)
                             (projectile-rails-snippets
                              (cons '("/app/jobs/\\(.+\\)\\.rb\\'" . (lambda (name) (projectile-rails-nested-snippet "class %s < ApplicationJob" name)))

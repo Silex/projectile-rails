@@ -86,7 +86,7 @@ match wins. To change one, add an entry in front. `%s` is replaced with the name
 ```
 
 A snippet can also be a function. This one gives `module Foo` with `class Bar < ApplicationJob`
-inside instead of `class Foo::Bar < ApplicationJob`. The indentation follows `tab-width`:
+inside instead of `class Foo::Bar < ApplicationJob`. The indentation follows `ruby-indent-level`:
 ```el
 (add-to-list 'projectile-rails-snippets
              '("/app/jobs/\\(.+\\)\\.rb\\'" . (lambda (name)
