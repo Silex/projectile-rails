@@ -1424,9 +1424,9 @@ If called interactively will ask user for the PARTIAL-NAME."
   (cl-loop for processor in '("erb" "haml" "slim")
         for template = (s-lex-format "${dir}${name}.${format}.${processor}")
         for partial = (s-lex-format "${dir}_${name}.${format}.${processor}")
-        until (or
-               (projectile-rails-ff template)
-               (projectile-rails-ff partial))))
+        thereis (or
+                 (projectile-rails-ff template)
+                 (projectile-rails-ff partial))))
 
 (defun projectile-rails-goto-template-at-point ()
   "Visit a template or a partial under the point."

@@ -75,3 +75,16 @@ Scenario: Going to a template in application/ dir from: render 'user'
   When I place the cursor between "fo" and "o"
   And I run "projectile-rails-goto-file-at-point"
   Then I am in file "app/views/application/_foo.html.erb"
+
+Scenario: Preferring the template next to the current one over the one in application/ dir
+  Given file "app/views/users/_shared.html.erb" exists
+  And file "app/views/application/_shared.html.erb" exists
+  And I open the app file "app/views/users/new.html.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'shared'
+  """
+  And I place the cursor between "sha" and "red"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in file "app/views/users/_shared.html.erb"
