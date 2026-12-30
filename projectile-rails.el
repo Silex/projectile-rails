@@ -1254,9 +1254,10 @@ Each application has its own buffer."
   (interactive)
   (when (not (projectile-rails--file-exists-p "config/environment.rb"))
     (user-error "You're not running it from a rails application"))
-  (let ((buffer (projectile-rails--server-buffer))
-        (compilation-buffer-name-function (lambda (_mode) (generate-new-buffer-name projectile-rails-server-buffer-name))))
-    (if buffer
+  (let* ((buffer (projectile-rails--server-buffer))
+         (name (if buffer (buffer-name buffer) (generate-new-buffer-name projectile-rails-server-buffer-name)))
+         (compilation-buffer-name-function (lambda (_mode) name)))
+    (if (and buffer (get-buffer-process buffer))
         (switch-to-buffer buffer)
       (projectile-rails-with-root
        (compile (projectile-rails--rails-command "server" projectile-rails-custom-server-command)

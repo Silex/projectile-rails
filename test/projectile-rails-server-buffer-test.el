@@ -67,6 +67,28 @@ that are left after killing the first buffer."
       (mapc #'kill-buffer (projectile-rails-test-server-buffers))
       (delete-directory dir t))))
 
+(defun projectile-rails-test-restart-server ()
+  "Run a server that stops at once, then run it again.
+Return the name and the status of each server that is left."
+  (let ((default-directory (file-name-as-directory (file-truename (make-temp-file "projectile-rails-server" t))))
+        (kill-buffer-query-functions nil))
+    (unwind-protect
+        (save-window-excursion
+          (make-directory "config")
+          (write-region "" nil "Gemfile" nil 'silent)
+          (write-region "" nil "config/environment.rb" nil 'silent)
+          (let ((projectile-rails-custom-server-command "exit 1"))
+            (projectile-rails-server))
+          (with-timeout (5 (error "The server did not stop"))
+            (while (get-buffer-process (car (projectile-rails-test-server-buffers)))
+              (accept-process-output nil 0.1)))
+          (let ((projectile-rails-custom-server-command "sleep 30"))
+            (projectile-rails-server))
+          (--map (list (buffer-name it) (and (get-buffer-process it) (process-status (get-buffer-process it))))
+                 (projectile-rails-test-server-buffers)))
+      (mapc #'kill-buffer (projectile-rails-test-server-buffers))
+      (delete-directory default-directory t))))
+
 (defun projectile-rails-test-full-server-buffer ()
   "Return the lines and the number of links of a server buffer of 5 lines.
 The server prints more lines than that, one at a time."
@@ -92,6 +114,9 @@ The server prints more lines than that, one at a time."
                (projectile-rails-test-run-servers "shop" "shop"))
        (expect '(("*projectile-rails-server*" "*projectile-rails-server*<2>") (run))
                (projectile-rails-test-run-servers "shop" "blog"))
+       (desc "after the server stopped"
+             (expect '(("*projectile-rails-server*" run))
+                     (projectile-rails-test-restart-server)))
        (desc "with a command that changes the directory"
              (expect '(("*projectile-rails-server*" "*projectile-rails-server*") nil)
                      (let ((projectile-rails-custom-server-command "cd / && sleep 30"))
