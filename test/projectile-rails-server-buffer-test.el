@@ -60,6 +60,25 @@ that are left after killing the first buffer."
       (mapc #'kill-buffer (projectile-rails-test-server-buffers))
       (delete-directory dir t))))
 
+(defun projectile-rails-test-full-server-buffer ()
+  "Return the lines and the number of links of a server buffer of 5 lines.
+The server prints more lines than that, one at a time."
+  (with-temp-buffer
+    (let ((projectile-rails-compilation-buffer-maximum-size 5))
+      (with-mock
+       (stub projectile-rails-mode)
+       (projectile-rails-server-mode)))
+    (let ((inhibit-read-only t)
+          (process (start-process "server" (current-buffer) "sleep" "30")))
+      (set-process-query-on-exit-flag process nil)
+      (unwind-protect
+          (progn
+            (dotimes (i 20)
+              (compilation-filter process (format "app/models/user.rb:%d:in 'name'\n" i)))
+            (list (count-lines (point-min) (point-max))
+                  (length (--filter (overlay-get it 'button) (overlays-in (point-min) (point-max))))))
+        (delete-process process)))))
+
 (expectations
  (desc "server buffers"
        (expect '(("*projectile-rails-server*" "*projectile-rails-server*") nil)
@@ -70,6 +89,9 @@ that are left after killing the first buffer."
              (expect '(("*projectile-rails-server*" "*projectile-rails-server*") nil)
                      (let ((projectile-rails-custom-server-command "cd / && sleep 30"))
                        (projectile-rails-test-run-servers "shop" "shop")))))
+ (desc "a server buffer that has reached its maximum size"
+       (expect '(5 5)
+               (projectile-rails-test-full-server-buffer)))
  (desc "file links in the server buffer"
        (expect '(("app/models/user.rb" "12"))
                (projectile-rails-test-server-links "app/models/user.rb:12:in `foo'"))

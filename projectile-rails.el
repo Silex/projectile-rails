@@ -1812,7 +1812,9 @@ Killing the buffer will terminate to server's process."
   (add-hook 'kill-buffer-hook 'projectile-rails-server-terminate t t)
   (add-hook 'kill-emacs-hook 'projectile-rails-server-terminate t t)
 
-  (add-hook 'compilation-filter-hook 'comint-truncate-buffer nil t)
+  ;; Last, because the lines that it deletes move the new output, whose start
+  ;; the other functions read from `compilation-filter-start'
+  (add-hook 'compilation-filter-hook 'comint-truncate-buffer t t)
 
   (setq-local compilation-scroll-output  t
               comint-buffer-maximum-size projectile-rails-compilation-buffer-maximum-size)
