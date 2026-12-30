@@ -1551,7 +1551,7 @@ If file does not exist and ASK in not nil it will ask user to proceed."
        'follow-link
        t))))
 
-(defun projectile-rails--generate-buffer-stop-input (buffer _message)
+(defun projectile-rails--compilation-buffer-stop-input (buffer _message)
   "Make BUFFER behave like a `compilation-mode' buffer."
   (with-current-buffer buffer
     (use-local-map compilation-mode-map)
@@ -1828,24 +1828,29 @@ Killing the buffer will terminate to server's process."
   (projectile-rails-mode +1)
   (read-only-mode -1))
 
-(define-derived-mode projectile-rails-compilation-mode compilation-mode "Projectile Rails Compilation"
-  "Compilation mode used by `projectile-rails'."
-  (add-hook 'compilation-filter-hook 'projectile-rails-apply-ansi-color nil t)
-  (projectile-rails-mode +1))
+(defvar projectile-rails-compilation-mode-map
+  (let ((map (make-sparse-keymap)))
+    (set-keymap-parent map comint-mode-map)
+    (define-key map (kbd "C-c C-k") 'kill-compilation)
+    map)
+  "Keymap for `projectile-rails-compilation-mode' while the command runs.")
 
-(define-derived-mode projectile-rails-generate-mode comint-mode "Projectile Rails Generate"
-  "Mode for output of rails generate.
-It accepts input while the command runs, because Rails asks what to do
-with a file that already exists. After that the buffer is read-only and
-has the keys of `compilation-mode'."
+(define-derived-mode projectile-rails-compilation-mode comint-mode "Projectile Rails Compilation"
+  "Mode for the output of the rake and rails commands.
+It accepts input while the command runs, because a command can ask a
+question. After that the buffer is read-only and has the keys of
+`compilation-mode'."
   (compilation-shell-minor-mode)
   (setq buffer-read-only nil)
   ;; Keeps the point after the question.
   (setq-local compilation-scroll-output t)
   (add-hook 'compilation-filter-hook 'projectile-rails-apply-ansi-color nil t)
-  (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-make-buttons nil t)
-  (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-stop-input nil t)
+  (add-hook 'compilation-finish-functions 'projectile-rails--compilation-buffer-stop-input nil t)
   (projectile-rails-mode +1))
+
+(define-derived-mode projectile-rails-generate-mode projectile-rails-compilation-mode "Projectile Rails Generate"
+  "Mode for the output of rails generate, with links to the files."
+  (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-make-buttons nil t))
 
 (when (functionp 'discover-add-context-menu)
 

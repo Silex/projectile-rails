@@ -206,14 +206,29 @@ echo \"answer: $answer.\"
                          'utf-8 script)
            (setq projectile-rails-custom-generate-command (concat "sh " script)))))
 
-(When "^I answer \"\\(.+\\)\" to the generator$"
+(Given "^rake asks whether to drop the database$"
+       (lambda ()
+         (let* ((dir (concat projectile-rails-test-app-path "tmp/bin/"))
+                (bundle (concat dir "bundle")))
+           (make-directory dir t)
+           (f-write-text "#!/bin/sh
+printf 'Drop the database? [Yn] '
+read answer
+echo \"answer: $answer.\"
+echo 'config/routes.rb:1: warning: unused'
+"
+                         'utf-8 bundle)
+           (set-file-modes bundle #o755)
+           (setenv "PATH" (concat dir path-separator (getenv "PATH"))))))
+
+(When "^I answer \"\\(.+\\)\" to the \\(?:generator\\|task\\)$"
       (lambda (answer)
         (let ((process (get-buffer-process (current-buffer))))
-          (with-timeout (5 (error "The generator did not ask: %s" (buffer-string)))
-            (while (not (string-match-p "Overwrite\\?" (buffer-string)))
+          (with-timeout (5 (error "The process did not ask: %s" (buffer-string)))
+            (while (not (string-match-p "\\? \\[Yn\\]" (buffer-string)))
               (accept-process-output process 0.1)))
           (execute-kbd-macro (vconcat answer (kbd "RET")))
-          (with-timeout (5 (error "The generator got no answer: %s" (buffer-string)))
+          (with-timeout (5 (error "The process got no answer: %s" (buffer-string)))
             ;; The buffer loses its process once all the output is read, which
             ;; can be after the process exits.
             (while (get-buffer-process (current-buffer))

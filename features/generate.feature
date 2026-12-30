@@ -58,7 +58,8 @@ Scenario: Answering a question of the generator
   And the generator asks whether to overwrite "spec/spec_helper.rb"
   When I run command "projectile-rails-generate" inputting "rspec:install"
   And I switch to buffer "*projectile-rails-generate*"
-  And I answer "n" to the generator
+  Then key "C-c C-k" should be mapped to "kill-compilation"
+  When I answer "n" to the generator
   Then I should see "answer: n."
   And key "q" should be mapped to "quit-window"
   And key "g" should be mapped to "recompile"
