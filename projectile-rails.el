@@ -448,14 +448,16 @@ that the names leave out. It gets the end that CHOICES leave out, such as
   (file-exists-p projectile-rails-zeus-sock))
 
 (defun projectile-rails-highlight-keywords (keywords)
-  "Highlight the passed KEYWORDS in current buffer."
-  (font-lock-add-keywords
-   nil
-   (list (list
-          (concat "\\(^\\|[^_:.@$]\\|\\.\\.\\)\\b"
-                  (regexp-opt keywords t)
-                  "\\_>")
-          (list 2 'projectile-rails-keyword-face)))))
+  "Highlight the passed KEYWORDS in current buffer.
+A word before a single colon is the key of a hash, not a keyword."
+  (let ((re (concat "\\(^\\|[^_:.@$]\\|\\.\\.\\)\\b" (regexp-opt keywords t) "\\_>")))
+    (font-lock-add-keywords
+     nil
+     (list (list
+            (lambda (limit)
+              (cl-loop while (re-search-forward re limit t)
+                       thereis (not (looking-at-p ":\\(?:[^:]\\|$\\)"))))
+            (list 2 'projectile-rails-keyword-face))))))
 
 (defun projectile-rails-add-keywords-for-file-type ()
   "Apply extra font lock keywords specific to models, controllers etc."

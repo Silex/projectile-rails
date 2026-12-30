@@ -18,6 +18,18 @@ Scenario: Font locking models keywords
   And I should see "has_one_attached" font locked
   And I should see "alias_attribute" font locked
 
+Scenario: Not font locking the keys of a hash
+  Given file "app/models/user.rb" exists
+  And I open the app file "app/models/user.rb"
+  And I insert:
+  """
+  validates :name, uniqueness: { scope: :shop }
+  """
+  When I turn on projectile-rails-mode
+  And I force font lock refresh
+  Then I should see "validates" font locked
+  And I should not see "scope" font locked
+
 Scenario: Font locking controllers keywords
   Given file "app/controllers/users_controller.rb" exists
   And I open the app file "app/controllers/users_controller.rb"
