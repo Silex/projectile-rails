@@ -1007,7 +1007,7 @@ under the current project.
 If `auto-insert-alist' holds already the condition for the
 current project it does nothing. So it safe to call it many times
 like in a minor mode hook."
-  (let* ((file-re (format "^%s.*\\.rb$" (projectile-rails-root)))
+  (let* ((file-re (format "^%s.*\\.rb$" (regexp-quote (projectile-rails-root))))
          (current-project-cond `(,file-re . "projectile-rails")))
     (unless (projectile-rails--auto-insert-setup-p current-project-cond)
       (define-auto-insert
@@ -1024,7 +1024,8 @@ In order to expand snippet in newly created buffers variable
 `projectile-rails-expand-snippet' needs to be non-nil
 and `auto-insert-mode' enabled."
   (when (and projectile-rails-expand-snippet
-             (fboundp 'yas-expand-snippet))
+             (fboundp 'yas-expand-snippet)
+             (projectile-rails-root))
     (projectile-rails--setup-auto-insert)))
 
 (defun projectile-rails-expand-yas-buffer ()
