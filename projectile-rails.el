@@ -1306,8 +1306,7 @@ Signal a `user-error' with the command output when it is not found."
   "Try to find and go to an asset under the point.
 
 DIRS are directories where to look for assets."
-  (let ((name
-         (projectile-rails-sanitize-name (thing-at-point 'filename))))
+  (let ((name (projectile-rails-filename-at-point)))
     (projectile-rails-ff
      (cl-loop for dir in dirs
            for re = (s-lex-format "${name}\\(\\..+\\)*$")
