@@ -489,11 +489,9 @@ When several directories have the same short name, the first one wins."
 
 (defun projectile-rails-hash-keys (hash)
   "Return the keys in HASH."
-  (if (boundp 'hash-table-keys)
-      (hash-table-keys hash)
-    (let (keys)
-      (maphash (lambda (key _value) (setq keys (cons key keys))) hash)
-      keys)))
+  (let (keys)
+    (maphash (lambda (key _value) (push key keys)) hash)
+    keys))
 
 (defmacro projectile-rails-find-resource (prompt dirs &optional newfile-template)
   "Presents files from DIRS with PROMPT to the user.
