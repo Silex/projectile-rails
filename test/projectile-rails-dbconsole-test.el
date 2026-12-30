@@ -124,7 +124,9 @@ production:
                         '("mysql" "")))))
  (desc "projectile-rails-dbconsole with a custom command"
        (expect '("shop/bin/rails dbconsole -e production")
-               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "production"))))
+               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "production")))
+       (expect '("shop/bin/rails dbconsole [--name=a b] -e test")
+               (projectile-rails-test-dbconsoles "bin/rails dbconsole \"[--name=a b]\"" '("shop" "test"))))
  (desc "projectile-rails-dbconsole while other consoles run"
        (expect '("shop/bin/rails dbconsole -e test" "blog/bin/rails dbconsole -e test" "shop/bin/rails dbconsole -e production" "shop/bin/rails dbconsole -e test")
                (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "test") '("blog" "test") '("shop" "production") '("shop" "test"))))

@@ -1058,7 +1058,7 @@ own buffer, which is shown when its client runs already."
           (command (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command)))
      (if (comint-check-proc buffer-name)
          (pop-to-buffer buffer-name)
-       (projectile-rails--start-sql-client product (-snoc (s-split " " command t) "-e" env) buffer-name)))))
+       (projectile-rails--start-sql-client product (-snoc (split-string-shell-command (s-trim command)) "-e" env) buffer-name)))))
 
 (defun projectile-rails--auto-insert-setup-p (current-project-cond)
   "Check if Auto-insert mode is active.
