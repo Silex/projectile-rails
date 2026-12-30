@@ -1571,7 +1571,7 @@ Comint does not see the output of a compilation."
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-template 'follow-link t))
             ((re-search-forward "Processing by \\(.+\\)#\\(?:[^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-controller 'follow-link t))
-            ((re-search-forward "\\(?:\033\\[0m\\)?\\([-_a-zA-Z0-9./]+\\):\\([0-9]+\\):" (line-end-position) t)
+            ((re-search-forward "\\(?:\033\\[0m\\)?\\([-_a-zA-Z0-9./]+\\.[a-z]+\\):\\([0-9]+\\):" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 2)
                           'type 'projectile-rails-button
                           'file (match-string 1)
