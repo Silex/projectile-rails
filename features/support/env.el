@@ -172,6 +172,9 @@ end")
 (After "@custom-snippets"
        (custom-reevaluate-setting 'projectile-rails-snippets))
 
+(After "@no-yasnippet"
+       (remove-hook 'yas-dont-activate-functions #'always))
+
 (After "@rake-question"
        (setenv "PATH" (s-chop-prefix (concat projectile-rails-test-app-path "tmp/bin/" path-separator) (getenv "PATH"))))
 

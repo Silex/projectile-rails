@@ -178,3 +178,11 @@ Scenario: Disabling the feature
   And I turn off snippet expansion
   When I open the app file "spec/models/bar_spec.rb"
   Then the buffer should be empty
+
+@no-yasnippet
+Scenario: Opening a new model when yas-minor-mode is off
+  Given yas-minor-mode stays off in the new buffers
+  When I turn on projectile-rails-mode
+  And I open the app file "app/models/plain.rb"
+  Then I am in file "app/models/plain.rb"
+  And the buffer should be empty

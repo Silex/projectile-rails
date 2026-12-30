@@ -64,6 +64,10 @@
        (lambda ()
          (setq projectile-rails-expand-snippet nil)))
 
+(Given "^yas-minor-mode stays off in the new buffers$"
+       (lambda ()
+         (add-hook 'yas-dont-activate-functions #'always)))
+
 (Given "^jobs have a snippet nested in modules$"
        (lambda ()
          (add-to-list 'projectile-rails-snippets

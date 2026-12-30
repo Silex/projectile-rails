@@ -1052,18 +1052,19 @@ like in a minor mode hook."
     (unless (projectile-rails--auto-insert-setup-p current-project-cond)
       (define-auto-insert
         current-project-cond
+        ;; The options can have changed since this was set up
         [(lambda ()
-           ;; The option can have changed since this was set up
-           (let ((snippet (and projectile-rails-expand-snippet (projectile-rails-corresponding-snippet))))
-             (when snippet
-               (insert snippet))))
-         projectile-rails-expand-yas-buffer]))))
+           (when (and projectile-rails-expand-snippet (bound-and-true-p yas-minor-mode))
+             (let ((snippet (projectile-rails-corresponding-snippet)))
+               (when snippet
+                 (insert snippet)
+                 (projectile-rails-expand-yas-buffer)))))]))))
 
 (defun projectile-rails-setup-auto-insert-maybe ()
   "Setup Auto-insert mode for the current project.
 In order to expand snippet in newly created buffers variable
-`projectile-rails-expand-snippet' needs to be non-nil
-and `auto-insert-mode' enabled."
+`projectile-rails-expand-snippet' needs to be non-nil,
+and `auto-insert-mode' and `yas-minor-mode' enabled."
   (when (and projectile-rails-expand-snippet
              (fboundp 'yas-expand-snippet)
              (projectile-rails-root))
