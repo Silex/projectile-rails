@@ -168,3 +168,13 @@ Feature: Going to constant at point
     And I place the cursor between "User" and "Component"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/components/user_component.rb"
+
+  Scenario: Going to a model whose singular name ends with an s from a ruby symbol
+    And file "app/models/canvas.rb" exists
+    And I clear the buffer and insert:
+    """
+    belongs_to :canvas
+    """
+    And I place the cursor between "belongs_to :can" and "vas"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/models/canvas.rb"

@@ -368,13 +368,14 @@ It is CUSTOM-COMMAND unless that is nil."
 The bound variables are \"singular\" and \"plural\".
 Argument DIR is the directory to which the search should be narrowed, or
 a list of directories."
-  `(let* ((singular (projectile-rails-current-resource-name))
-          (plural (inflection-pluralize-string singular))
-          (dirs (-list ,dir))
-          (re (s-lex-format ,re))
-          (choices (projectile-rails-choices (--map (list it re) dirs)))
-          (files (projectile-rails-hash-keys choices)))
-     (ignore plural) ;; RE may use only SINGULAR
+  `(let* ((dirs (-list ,dir))
+          (choices (cl-loop for singular in (projectile-rails--current-singular-names)
+                            for plural = (inflection-pluralize-string singular)
+                            for re = (s-lex-format ,re)
+                            for choices = (projectile-rails-choices (--map (list it re) dirs))
+                            do (ignore plural) ;; RE may use only SINGULAR
+                            unless (hash-table-empty-p choices) return choices))
+          (files (and choices (projectile-rails-hash-keys choices))))
      (if (eq files ())
          (funcall ,fallback)
        (projectile-rails-goto-file
@@ -789,13 +790,23 @@ ARG is passed straight to function `rake-find-task'."
   :group 'projectile-rails
   :type '(repeat regexp))
 
+(defun projectile-rails--written-resource-name ()
+  "Return the resource name as the name of the currently visiting file has it."
+  (let ((file-name (buffer-file-name)))
+    (and file-name
+         (cadr (--some (s-match it file-name) projectile-rails-resource-name-re-list)))))
+
 (defun projectile-rails-current-resource-name ()
   "Return a resource name extracted from the name of the currently visiting file."
-  (let* ((file-name (buffer-file-name))
-         (name (and file-name
-                    (cadr (--some (s-match it file-name) projectile-rails-resource-name-re-list)))))
+  (let ((name (projectile-rails--written-resource-name)))
     (and name
          (inflection-singularize-string name))))
+
+(defun projectile-rails--current-singular-names ()
+  "Return the names that the current resource can have, in the singular.
+The second one is the name in the file, which can be singular already:
+the inflections give bonu for bonus."
+  (-uniq (-non-nil (list (projectile-rails-current-resource-name) (projectile-rails--written-resource-name)))))
 
 (defun projectile-rails-list-entries (fun dir)
   "Call FUN on DIR being a relative directory within a rails project.
@@ -1186,7 +1197,8 @@ A constant is not a view: a line can render a serializer or a component."
     (projectile-rails-goto-gem (thing-at-point 'filename)) t)
 
    ((string-match-p "^[a-z]" name)
-    (projectile-rails-find-constant (inflection-singularize-string name)) t)
+    ;; NAME can be singular already: the inflections give canva for canvas
+    (projectile-rails-find-constant (inflection-singularize-string name) name) t)
 
    ((string-match-p "^\\(::\\)?[A-Z]" name)
     (projectile-rails-goto-constant-at-point) t)))
@@ -1448,7 +1460,17 @@ the point comes before one that is deeper in DIRS. A path that starts with
                         (f-dirname file))
     directories))
 
-(defun projectile-rails-find-constant (name)
+(defun projectile-rails-find-constant (&rest names)
+  "Visit the file of the first constant of NAMES that has one."
+  (let ((choices (-some #'projectile-rails--constant-files names)))
+    (unless choices
+      (user-error "Could not find anything"))
+    (find-file (if (cdr choices)
+                   (projectile-completing-read "Which exactly?: " choices)
+                 (car choices)))))
+
+(defun projectile-rails--constant-files (name)
+  "Return the files that can define the constant NAME, from the current file."
   (let* ((file-name (format "%s.rb" (projectile-rails-declassify name)))
          (code-dirs (-filter #'f-exists? (-map #'projectile-rails-expand-root (projectile-rails--code-directories))))
          ;; The file name of a top-level constant (e.g. ::Classname) starts with a "/"
@@ -1461,13 +1483,8 @@ the point comes before one that is deeper in DIRS. A path that starts with
                          (projectile-rails--parent-directories buffer-file-name)
                          ;; 3. Look in code directories
                          code-dirs)))
-         (lookup-paths (--map (f-join it (s-chop-prefix "/" file-name)) lookup-dirs))
-         (choices (-uniq (-filter #'f-exists? lookup-paths))))
-    (unless choices
-      (user-error "Could not find anything"))
-    (find-file (if (cdr choices)
-                   (projectile-completing-read "Which exactly?: " choices)
-                 (car choices)))))
+         (lookup-paths (--map (f-join it (s-chop-prefix "/" file-name)) lookup-dirs)))
+    (-uniq (-filter #'f-exists? lookup-paths))))
 
 (defun projectile-rails--code-directories ()
   (let ((app-dirs (projectile-rails-list-entries 'f-directories "app/")))

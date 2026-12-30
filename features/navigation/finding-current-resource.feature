@@ -141,3 +141,10 @@ Feature: Finding current resource
     And I turn on projectile-rails-mode
     When I run "projectile-rails-find-current-model"
     Then I am in file "app/models/user.rb"
+
+  Scenario: Finding current model when its singular name ends with an s
+    Given file "app/models/bonus.rb" exists
+    And I open the app file "app/controllers/bonus_controller.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-model"
+    Then I am in file "app/models/bonus.rb"
