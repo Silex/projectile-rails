@@ -157,3 +157,42 @@ Scenario: Running generate with input 'mo' in a terminal should generate a model
   When I run projectile-rails-generate inputting "mo" and the name "post" in a terminal
   And I switch to buffer "*projectile-rails-generate*"
   Then I should see "bundle exec rails generate model post"
+
+Scenario: Using the button of a file that the generator reports with "exist"
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And file "spec/spec_helper.rb" exists
+  And I simulate generating "rspec:install" with output:
+  """
+  be rails g rspec:install
+       exist  spec/spec_helper.rb
+  """
+  When I place the cursor between "exist  spe" and "c"
+  And I press "RET"
+  Then I am in file "spec/spec_helper.rb"
+
+Scenario: Using the button of a file that the generator reports with "identical"
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And file "spec/spec_helper.rb" exists
+  And I simulate generating "rspec:install" with output:
+  """
+  be rails g rspec:install
+   identical  spec/spec_helper.rb
+  """
+  When I place the cursor between "identical  spe" and "c"
+  And I press "RET"
+  Then I am in file "spec/spec_helper.rb"
+
+Scenario: Using the button of a file that the generator reports with "force"
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And file "spec/spec_helper.rb" exists
+  And I simulate generating "rspec:install" with output:
+  """
+  be rails g rspec:install
+       force  spec/spec_helper.rb
+  """
+  When I place the cursor between "force  spe" and "c"
+  And I press "RET"
+  Then I am in file "spec/spec_helper.rb"

@@ -146,7 +146,7 @@
   :type 'regexp)
 
 (defcustom projectile-rails-generate-filepath-re
-  "^\\s-+\\(?:create\\|exists\\|conflict\\|skip\\)\\s-+\\(.+\\)$"
+  "^\\s-+\\(?:create\\|exist\\|identical\\|conflict\\|force\\|skip\\)\\s-+\\(.+\\)$"
   "The regex used to find file paths in `projectile-rails-generate-mode'."
   :group 'projectile-rails
   :type 'regexp)
