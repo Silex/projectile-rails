@@ -1606,12 +1606,7 @@ is slow on a long word.")
   (if (s-ends-with? suffix name) name (concat name suffix)))
 
 (defun projectile-rails-current-line ()
-  (save-excursion
-    (let (beg)
-      (beginning-of-line)
-      (setq beg (point))
-      (end-of-line)
-      (buffer-substring-no-properties beg (point)))))
+  (buffer-substring-no-properties (line-beginning-position) (line-end-position)))
 
 (defun projectile-rails-set-assets-dirs ()
   (setq-local
