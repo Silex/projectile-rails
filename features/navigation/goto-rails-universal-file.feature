@@ -32,3 +32,8 @@ Scenario: Going to package
   And file "package.json" exists
   When I run "projectile-rails-goto-package"
   Then I am in file "package.json"
+
+Scenario: Going to a file that does not exist
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  Then running "projectile-rails-goto-schema" should fail with "db/schema.rb does not exist"

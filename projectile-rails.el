@@ -1191,7 +1191,7 @@ A constant is not a view: a line can render a serializer or a component."
   "Jump to ruby file NAME, at line LINE."
   (cond
    ((string-match-p "\\_<require_relative\\_>" line)
-    (projectile-rails-ff (expand-file-name (projectile-rails--ensure-suffix (projectile-rails-filename-at-point) ".rb"))) t)
+    (projectile-rails--visit (expand-file-name (projectile-rails--ensure-suffix (projectile-rails-filename-at-point) ".rb"))) t)
 
    ((and (string-match-p "\\(?:^\\|[^.]\\)\\_<require\\_>[ \t(]*['\"]" line)
          (projectile-rails--goto-lib (projectile-rails-filename-at-point))) t)
@@ -1379,8 +1379,17 @@ Each application has its own buffer."
 
 (defun projectile-rails-goto-file (filepath &optional ask)
   "Find FILEPATH after expanding root.
-ASK is passed straight to `projectile-rails-ff'."
-  (projectile-rails-ff (projectile-rails-expand-root filepath) ask))
+When it does not exist, ask whether to create it if ASK is not nil, and
+otherwise signal a `user-error'."
+  (let ((path (projectile-rails-expand-root filepath)))
+    (if ask
+        (projectile-rails-ff path t)
+      (projectile-rails--visit path))))
+
+(defun projectile-rails--visit (path)
+  "Visit the file PATH, or signal a `user-error' when it does not exist."
+  (or (projectile-rails-ff path)
+      (user-error "File %s does not exist" path)))
 
 (defun projectile-rails--gem-path (gem)
   "Return the directory of GEM as reported by `bundle info'.
@@ -1416,7 +1425,7 @@ activesupport are in active_support."
 (defun projectile-rails--goto-lib (path)
   "Visit the file of lib/ that `require' loads for PATH.
 Return nil when there is none."
-  (projectile-rails-goto-file (concat "lib/" (projectile-rails--ensure-suffix path ".rb"))))
+  (projectile-rails-ff (projectile-rails-expand-root (concat "lib/" (projectile-rails--ensure-suffix path ".rb")))))
 
 (defun projectile-rails--asset-res (directory path)
   "Return regexps for the asset that PATH names in DIRECTORY, a regexp.
@@ -1447,7 +1456,9 @@ the point comes before one that is deeper in DIRS. A path that starts with
                                            (projectile-rails--asset-res dirs-re name)
                                            (projectile-rails--asset-res (concat dirs-re ".*/") name))
                          thereis (--first (string-match-p re it) assets))))
-    (projectile-rails-ff (and asset (projectile-rails-expand-root asset)))))
+    (unless asset
+      (user-error "Could not find the asset %s" name))
+    (projectile-rails-goto-file asset)))
 
 (defun projectile-rails-goto-constant-at-point ()
   "Try to find and go to a Ruby constant at point."

@@ -139,3 +139,13 @@ Scenario: Going at: require_relative 'admin/logging.rb'
   And I place the cursor between "log" and "ging"
   When I run "projectile-rails-goto-file-at-point"
   Then I am in file "lib/admin/logging.rb"
+
+Scenario: Going to the file of a require_relative that does not exist
+  Given I open the app file "lib/logging.rb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  require_relative 'missing'
+  """
+  And I place the cursor between "miss" and "ing"
+  Then running "projectile-rails-goto-file-at-point" should fail with "lib/missing.rb does not exist"

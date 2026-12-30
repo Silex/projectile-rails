@@ -115,3 +115,13 @@ Scenario: Going to a file with another extension from: //= require user
     And I place the cursor between "use" and "r"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/assets/javascripts/user.js.erb"
+
+Scenario: Going to a file that does not exist
+  Given I open the app file "app/assets/javascripts/application.js"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  //= require missing
+  """
+  And I place the cursor between "miss" and "ing"
+  Then running "projectile-rails-goto-file-at-point" should fail with "Could not find the asset missing"
