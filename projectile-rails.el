@@ -1894,6 +1894,72 @@ question. After that the buffer is read-only and has the keys of
   "Mode for the output of rails generate, with links to the files."
   (add-hook 'compilation-finish-functions 'projectile-rails--generate-buffer-make-buttons nil t))
 
+;; The entries of the discover menus and of the hydras.
+
+(defconst projectile-rails--find-entries
+  '(("m" "model"       projectile-rails-find-model)
+    ("v" "view"        projectile-rails-find-view)
+    ("c" "controller"  projectile-rails-find-controller)
+    ("h" "helper"      projectile-rails-find-helper)
+    ("l" "lib"         projectile-rails-find-lib)
+    ("j" "javascript"  projectile-rails-find-javascript)
+    ("w" "component"   projectile-rails-find-component)
+    ("s" "stylesheet"  projectile-rails-find-stylesheet)
+    ("p" "spec"        projectile-rails-find-spec)
+    ("u" "fixture"     projectile-rails-find-fixture)
+    ("t" "test"        projectile-rails-find-test)
+    ("f" "feature"     projectile-rails-find-feature)
+    ("i" "initializer" projectile-rails-find-initializer)
+    ("o" "log"         projectile-rails-find-log)
+    ("@" "mailer"      projectile-rails-find-mailer)
+    ("!" "validator"   projectile-rails-find-validator)
+    ("y" "layout"      projectile-rails-find-layout)
+    ("n" "migration"   projectile-rails-find-migration)
+    ("k" "rake task"   projectile-rails-find-rake-task)
+    ("b" "job"         projectile-rails-find-job)
+    ("z" "serializer"  projectile-rails-find-serializer)
+    ("a" "locale"      projectile-rails-find-locale)
+    ("e" "environment" projectile-rails-find-environment)
+    ("W" "webpack"     projectile-rails-find-webpack))
+  "The finders, as a list of (KEY LABEL COMMAND).")
+
+(defconst projectile-rails--find-current-entries
+  '(("M" "model"      projectile-rails-find-current-model)
+    ("V" "view"       projectile-rails-find-current-view)
+    ("C" "controller" projectile-rails-find-current-controller)
+    ("H" "helper"     projectile-rails-find-current-helper)
+    ("J" "javascript" projectile-rails-find-current-javascript)
+    ("S" "stylesheet" projectile-rails-find-current-stylesheet)
+    ("P" "spec"       projectile-rails-find-current-spec)
+    ("U" "fixture"    projectile-rails-find-current-fixture)
+    ("T" "test"       projectile-rails-find-current-test)
+    ("N" "migration"  projectile-rails-find-current-migration)
+    ("Z" "serializer" projectile-rails-find-current-serializer))
+  "The finders for the current resource, as a list of (KEY LABEL COMMAND).")
+
+(defconst projectile-rails--goto-entries
+  '(("f" "file at point" projectile-rails-goto-file-at-point)
+    ("g" "Gemfile"       projectile-rails-goto-gemfile)
+    ("p" "package"       projectile-rails-goto-package)
+    ("r" "routes"        projectile-rails-goto-routes)
+    ("d" "schema"        projectile-rails-goto-schema)
+    ("s" "seeds"         projectile-rails-goto-seeds)
+    ("h" "spec helper"   projectile-rails-goto-spec-helper))
+  "The commands that visit a specific file, as a list of (KEY LABEL COMMAND).")
+
+(defconst projectile-rails--run-entries
+  '(("r" "rake"      projectile-rails-rake)
+    ("c" "console"   projectile-rails-console)
+    ("b" "dbconsole" projectile-rails-dbconsole)
+    ("s" "server"    projectile-rails-server)
+    ("g" "generate"  projectile-rails-generate)
+    ("d" "destroy"   projectile-rails-destroy))
+  "The commands that run a program, as a list of (KEY LABEL COMMAND).")
+
+(defconst projectile-rails--interact-entries
+  '(("x" "extract region" projectile-rails-extract-region))
+  "The other commands of the run menu, as a list of (KEY LABEL COMMAND).")
+
 (when (functionp 'discover-add-context-menu)
 
   ;; https://github.com/mickeynp/discover.el
@@ -1927,140 +1993,52 @@ question. After that the buffer is read-only and has the keys of
    :mode-hook 'projectile-rails-mode-hook)
 
   (discover-add-context-menu
-   :context-menu '(projectile-rails-find
+   :context-menu `(projectile-rails-find
                    (description "Find resources")
                    (actions
-                    ("Find a resource"
-                     ("m" "model"       projectile-rails-find-model)
-                     ("v" "view"        projectile-rails-find-view)
-                     ("c" "controller"  projectile-rails-find-controller)
-                     ("h" "helper"      projectile-rails-find-helper)
-                     ("l" "lib"         projectile-rails-find-lib)
-                     ("j" "javascript"  projectile-rails-find-javascript)
-                     ("w" "component"   projectile-rails-find-component)
-                     ("s" "stylesheet"  projectile-rails-find-stylesheet)
-                     ("p" "spec"        projectile-rails-find-spec)
-                     ("u" "fixture"     projectile-rails-find-fixture)
-                     ("t" "test"        projectile-rails-find-test)
-                     ("f" "feature"     projectile-rails-find-feature)
-                     ("i" "initializer" projectile-rails-find-initializer)
-                     ("o" "log"         projectile-rails-find-log)
-                     ("@" "mailer"      projectile-rails-find-mailer)
-                     ("!" "validator"   projectile-rails-find-validator)
-                     ("y" "layout"      projectile-rails-find-layout)
-                     ("n" "migration"   projectile-rails-find-migration)
-                     ("k" "rake task"   projectile-rails-find-rake-task)
-                     ("b" "job"         projectile-rails-find-job)
-                     ("z" "serializer"  projectile-rails-find-serializer)
-                     ("a" "locale"      projectile-rails-find-locale)
-                     ("e" "environment" projectile-rails-find-environment)
-                     ("W" "webpack"     projectile-rails-find-webpack))
-                    ("Find an associated resource"
-                     ("M" "model"       projectile-rails-find-current-model)
-                     ("V" "view"        projectile-rails-find-current-view)
-                     ("C" "controller"  projectile-rails-find-current-controller)
-                     ("H" "helper"      projectile-rails-find-current-helper)
-                     ("J" "javascript"  projectile-rails-find-current-javascript)
-                     ("S" "stylesheet"  projectile-rails-find-current-stylesheet)
-                     ("P" "spec"        projectile-rails-find-current-spec)
-                     ("U" "fixture"     projectile-rails-find-current-fixture)
-                     ("T" "test"        projectile-rails-find-current-test)
-                     ("N" "migration"   projectile-rails-find-current-migration)
-                     ("Z" "serializer"  projectile-rails-find-current-serializer))))
+                    ("Find a resource" ,@projectile-rails--find-entries)
+                    ("Find an associated resource" ,@projectile-rails--find-current-entries)))
    :bind "") ;;accessible only from the main context menu
 
   (discover-add-context-menu
-   :context-menu '(projectile-rails-goto
+   :context-menu `(projectile-rails-goto
                    (description "Go to a specific file")
                    (actions
-                    ("Go to"
-                     ("f" "file at point" projectile-rails-goto-file-at-point)
-                     ("g" "Gemfile"       projectile-rails-goto-gemfile)
-                     ("p" "package"       projectile-rails-goto-package)
-                     ("r" "routes"        projectile-rails-goto-routes)
-                     ("d" "schema"        projectile-rails-goto-schema)
-                     ("s" "seeds"         projectile-rails-goto-seeds)
-                     ("h" "spec helper"   projectile-rails-goto-spec-helper))))
+                    ("Go to" ,@projectile-rails--goto-entries)))
    :bind "") ;;accessible only from the main context menu
 
   (discover-add-context-menu
-   :context-menu '(projectile-rails-run
+   :context-menu `(projectile-rails-run
                    (description "Run and interact")
                    (actions
-                    ("Run external command"
-                     ("r" "rake"           projectile-rails-rake)
-                     ("c" "console"        projectile-rails-console)
-                     ("b" "dbconsole"      projectile-rails-dbconsole)
-                     ("s" "server"         projectile-rails-server)
-                     ("g" "generate"       projectile-rails-generate)
-                     ("d" "destroy"        projectile-rails-destroy))
-                    ("Interact"
-                     ("x" "extract region" projectile-rails-extract-region))))
+                    ("Run external command" ,@projectile-rails--run-entries)
+                    ("Interact" ,@projectile-rails--interact-entries)))
    :bind "")) ;;accessible only from the main context menu
+
+(defun projectile-rails--hydra-heads (entries &optional prefix)
+  "Return the hydra heads of ENTRIES, a list of (KEY LABEL COMMAND).
+PREFIX goes before the labels."
+  (cl-loop for (key label command) in entries
+           collect (list key command (concat prefix label))))
 
 ;; The definitions are evaluated at load time because `defhydra' cannot be
 ;; expanded when the package is compiled without hydra.
 (when (require 'hydra nil t)
   (eval
-   '(progn
+   `(progn
       (defhydra hydra-projectile-rails-find (:color blue :columns 8)
         "Find a resources"
-        ("m" projectile-rails-find-model       "model")
-        ("v" projectile-rails-find-view        "view")
-        ("c" projectile-rails-find-controller  "controller")
-        ("h" projectile-rails-find-helper      "helper")
-        ("l" projectile-rails-find-lib         "lib")
-        ("j" projectile-rails-find-javascript  "javascript")
-        ("w" projectile-rails-find-component  "component")
-        ("s" projectile-rails-find-stylesheet  "stylesheet")
-        ("p" projectile-rails-find-spec        "spec")
-        ("u" projectile-rails-find-fixture     "fixture")
-        ("t" projectile-rails-find-test        "test")
-        ("f" projectile-rails-find-feature     "feature")
-        ("i" projectile-rails-find-initializer "initializer")
-        ("o" projectile-rails-find-log         "log")
-        ("@" projectile-rails-find-mailer      "mailer")
-        ("!" projectile-rails-find-validator   "validator")
-        ("y" projectile-rails-find-layout      "layout")
-        ("n" projectile-rails-find-migration   "migration")
-        ("k" projectile-rails-find-rake-task   "rake task")
-        ("b" projectile-rails-find-job         "job")
-        ("z" projectile-rails-find-serializer  "serializer")
-        ("a" projectile-rails-find-locale      "locale")
-        ("e" projectile-rails-find-environment "environment")
-        ("W" projectile-rails-find-webpack     "webpack")
-
-        ("M" projectile-rails-find-current-model      "current model")
-        ("V" projectile-rails-find-current-view       "current view")
-        ("C" projectile-rails-find-current-controller "current controller")
-        ("H" projectile-rails-find-current-helper     "current helper")
-        ("J" projectile-rails-find-current-javascript "current javascript")
-        ("S" projectile-rails-find-current-stylesheet "current stylesheet")
-        ("P" projectile-rails-find-current-spec       "current spec")
-        ("U" projectile-rails-find-current-fixture    "current fixture")
-        ("T" projectile-rails-find-current-test       "current test")
-        ("N" projectile-rails-find-current-migration  "current migration")
-        ("Z" projectile-rails-find-current-serializer "current serializer"))
+        ,@(projectile-rails--hydra-heads projectile-rails--find-entries)
+        ,@(projectile-rails--hydra-heads projectile-rails--find-current-entries "current "))
 
       (defhydra hydra-projectile-rails-goto (:color blue :columns 8)
         "Go to"
-        ("f" projectile-rails-goto-file-at-point "file at point")
-        ("g" projectile-rails-goto-gemfile       "Gemfile")
-        ("p" projectile-rails-goto-package       "package")
-        ("r" projectile-rails-goto-routes        "routes")
-        ("d" projectile-rails-goto-schema        "schema")
-        ("s" projectile-rails-goto-seeds         "seeds")
-        ("h" projectile-rails-goto-spec-helper   "spec helper"))
+        ,@(projectile-rails--hydra-heads projectile-rails--goto-entries))
 
       (defhydra hydra-projectile-rails-run (:color blue :columns 8)
         "Run external command & interact"
-        ("r" projectile-rails-rake       "rake")
-        ("c" projectile-rails-console    "console")
-        ("b" projectile-rails-dbconsole  "dbconsole")
-        ("s" projectile-rails-server     "server")
-        ("g" projectile-rails-generate   "generate")
-        ("d" projectile-rails-destroy    "destroy")
-        ("x" projectile-rails-extract-region "extract region"))
+        ,@(projectile-rails--hydra-heads projectile-rails--run-entries)
+        ,@(projectile-rails--hydra-heads projectile-rails--interact-entries))
 
       (defhydra hydra-projectile-rails (:color blue :columns 8)
         "Projectile Rails"
