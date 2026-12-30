@@ -1561,13 +1561,13 @@ the point comes before one that is deeper in DIRS. A path that starts with
   "Extract region to a partial called PARTIAL-NAME.
 
 If called interactively will ask user for the PARTIAL-NAME."
-  (interactive (list (file-truename (read-file-name "The name of the partial: " default-directory))))
+  (interactive (list (read-file-name "The name of the partial: " default-directory)))
   (let ((projectile-rails-expand-snippet nil)
         (view (projectile-rails--view-p (buffer-file-name)))
         (snippet (cdr (assoc (f-ext partial-name) projectile-rails-extracted-region-snippet)))
         (path (replace-regexp-in-string "\/_" "/" (s-chop-prefix
-                                                   (projectile-rails-expand-root "app/views/")
-                                                   (replace-regexp-in-string "\\.[^/]*\\'" "" partial-name)))))
+                                                   (file-truename (projectile-rails-expand-root "app/views/"))
+                                                   (replace-regexp-in-string "\\.[^/]*\\'" "" (file-truename partial-name))))))
     (when (and view (not snippet))
       (user-error "No way to render the partial %s is known" (file-name-nondirectory partial-name)))
     (kill-region (region-beginning) (region-end))
