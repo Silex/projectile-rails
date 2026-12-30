@@ -252,3 +252,9 @@ $ make test
 ```
 
 For all of them to pass you will need the `bundle` executable in your path.
+
+You can also run the checks of the CI in a container, on the latest Emacs and without installing cask:
+
+```bash
+$ docker run --rm -v "$PWD":/src:ro silex/emacs:ci-cask bash -c "apt-get update && apt-get install -y ruby bundler make && cp -r /src /work && cd /work && cask install && make compile ci-test"
+```
