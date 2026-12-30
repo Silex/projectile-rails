@@ -115,3 +115,15 @@ Scenario: Going to a file from a blank of the line: //= require  user
   """
   And I place the cursor between "require " and " "
   Then running "projectile-rails-goto-file-at-point" should fail with "No file at point"
+
+Scenario: Going to a file of lib/ at line: require 'admin/logging'
+  Given file "lib/admin/logging.rb" exists
+  And I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  require 'admin/logging'
+  """
+  And I place the cursor between "log" and "ging"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in file "lib/admin/logging.rb"

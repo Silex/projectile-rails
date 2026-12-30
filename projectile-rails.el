@@ -1193,6 +1193,9 @@ A constant is not a view: a line can render a serializer or a component."
    ((string-match-p "\\_<require_relative\\_>" line)
     (projectile-rails-ff (expand-file-name (concat (projectile-rails-filename-at-point) ".rb"))) t)
 
+   ((and (string-match-p "\\(?:^\\|[^.]\\)\\_<require\\_>[ \t(]*['\"]" line)
+         (projectile-rails--goto-lib (projectile-rails-filename-at-point))) t)
+
    ((string-match-p "\\(?:^\\|[^.]\\)\\_<\\(?:require\\|gem\\)\\_>:?[ \t(]*['\"]" line)
     (projectile-rails-goto-gem (projectile-rails-filename-at-point)) t)
 
@@ -1398,8 +1401,22 @@ Signal a `user-error' with the command output when it is not found."
          (user-error "Could not find gem %s with `bundle info': %s" gem (s-trim output)))))))
 
 (defun projectile-rails-goto-gem (gem)
-  "Open the directory of the gem providing GEM, a require path or gem name."
-  (dired (projectile-rails--gem-path (car (s-split "/" gem)))))
+  "Open the directory of the gem providing GEM, a require path or gem name.
+The files of a gem can have an underscore that its name lacks: the ones of
+activesupport are in active_support."
+  (let* ((name (car (s-split "/" gem)))
+         (other-name (s-replace "_" "" name)))
+    (dired (condition-case err
+               (projectile-rails--gem-path name)
+             (user-error
+              (or (and (not (equal other-name name))
+                       (ignore-error user-error (projectile-rails--gem-path other-name)))
+                  (signal (car err) (cdr err))))))))
+
+(defun projectile-rails--goto-lib (path)
+  "Visit the file of lib/ that `require' loads for PATH.
+Return nil when there is none."
+  (projectile-rails-goto-file (concat "lib/" (projectile-rails--ensure-suffix path ".rb"))))
 
 (defun projectile-rails--asset-res (directory path)
   "Return regexps for the asset that PATH names in DIRECTORY, a regexp.
