@@ -264,37 +264,37 @@ in the newly created buffers."
   "The list of files that is used to verify rails root directory.
 When any of the files are found it means that this is a rails app."
   :group 'projectile-rails
-  :type 'string)
+  :type '(repeat string))
 
 (defcustom projectile-rails-custom-console-command nil
   "Override the shell command used to run the rails console.
 When set, this command will be used instead of a preloader."
   :group 'projectile-rails
-  :type 'string)
+  :type '(choice (const :tag "Default" nil) string))
 
 (defcustom projectile-rails-custom-dbconsole-command nil
   "Override the shell command used to run rails dbconsole.
 When set, this command will be used instead of a preloader."
   :group 'projectile-rails
-  :type 'string)
+  :type '(choice (const :tag "Default" nil) string))
 
 (defcustom projectile-rails-custom-server-command nil
   "Override the shell command used to run rails server.
 When set, this command will be used instead of a preloader."
   :group 'projectile-rails
-  :type 'string)
+  :type '(choice (const :tag "Default" nil) string))
 
 (defcustom projectile-rails-custom-generate-command nil
   "Override the shell command used to run rails generate.
 When set, this command will be used instead of a preloader."
   :group 'projectile-rails
-  :type 'string)
+  :type '(choice (const :tag "Default" nil) string))
 
 (defcustom projectile-rails-custom-destroy-command nil
   "Override the shell command used to run rails destroy.
 When set, this command will be used instead of a preloader."
   :group 'projectile-rails
-  :type 'string)
+  :type '(choice (const :tag "Default" nil) string))
 
 (defcustom projectile-rails-expand-snippet-with-magic-comment nil
   "Declare frozen string literals in every new ruby file.
