@@ -44,3 +44,20 @@ Scenario: Going to gem at line: require 'foo'
   And I turn on projectile-rails-mode
   And I run "projectile-rails-goto-file-at-point"
   Then I am in a dired buffer "vendor/foo/"
+
+Scenario: Going to gem at line: require 'fo', which is only a part of the name of a gem
+  Given there is foo gem in directory "vendor/other_foo/"
+  And I open the app file "Gemfile"
+  And I clear the buffer and insert:
+  """
+  gem 'foo', '0.0.0', path: './vendor/other_foo'
+  """
+  And I save the buffer
+  And I open the app file "app/models/user.rb"
+  And I clear the buffer and insert:
+  """
+  require 'fo'
+  """
+  When I place the cursor between "'f" and "o'"
+  And I turn on projectile-rails-mode
+  Then running "projectile-rails-goto-file-at-point" should fail with "Could not find gem fo"

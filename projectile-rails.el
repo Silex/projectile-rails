@@ -1293,21 +1293,22 @@ ASK is passed straight to `projectile-rails-ff'."
   (projectile-rails-ff (projectile-rails-expand-root filepath) ask))
 
 (defun projectile-rails--gem-path (gem)
-  "Return the directory of GEM as reported by `bundle info --path'.
+  "Return the directory of GEM as reported by `bundle info'.
 Signal a `user-error' with the command output when it is not found."
   (projectile-rails-with-root
    (with-temp-buffer
-     (let* ((status (process-file "bundle" nil t nil "info" "--path" gem))
-            (output (s-trim (buffer-string)))
-            (remote (or (file-remote-p default-directory) ""))
-            ;; Bundler may print warnings around the path, so take the last
-            ;; line that names an existing directory.
+     (let* ((status (process-file "bundle" nil t nil "info" gem))
+            (output (buffer-string))
+            (case-fold-search nil)
+            ;; When no gem has that name, Bundler describes the only one whose
+            ;; name contains it.
             (dir (and (eql status 0)
-                      (cl-find-if #'file-directory-p
-                                  (mapcar (lambda (line) (concat remote line))
-                                          (reverse (split-string output "\n" t "[ \t]+")))))))
-       (or dir
-           (user-error "Could not find gem %s with `bundle info --path': %s" gem output))))))
+                      (string-match-p (format "^  \\* %s (" (regexp-quote gem)) output)
+                      (string-match "^\tPath: \\(.+\\)$" output)
+                      (concat (file-remote-p default-directory) (match-string 1 output)))))
+       (if (and dir (file-directory-p dir))
+           dir
+         (user-error "Could not find gem %s with `bundle info': %s" gem (s-trim output)))))))
 
 (defun projectile-rails-goto-gem (gem)
   "Open the directory of the gem providing GEM, a require path or gem name."
