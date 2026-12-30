@@ -1290,8 +1290,9 @@ Each application has its own buffer."
 (defun projectile-rails--destroy-with-completion (command)
   "Execute Rails destroy COMMAND with input completion."
   (let* ((user-input (projectile-rails--destroy-read command))
-         (completion (try-completion user-input
-                                     projectile-rails-generators))
+         (completion (pcase (try-completion user-input projectile-rails-generators)
+                       ('t user-input) ;; it is the whole name already
+                       (completion completion)))
          (dirs (cdr (-flatten-n 2 (--filter (string= completion (car it))
                                             projectile-rails-generators))))
          (prompt (concat command completion " ")))
