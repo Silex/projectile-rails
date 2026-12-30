@@ -1,3 +1,11 @@
+(defun projectile-rails-test-asset-resource-names (&rest assets)
+  "Return the resource name of each of ASSETS, paths in app/assets."
+  (--map (with-temp-buffer
+           (setq buffer-file-name (concat "/shop/app/assets/" it))
+           (prog1 (projectile-rails-current-resource-name)
+             (set-visited-file-name nil)))
+         assets))
+
 (expectations
  (desc "projectile-rails-current-resource-name"
        (desc "non-namespaced model"
@@ -69,4 +77,9 @@
        (expect "user"
                (with-mock
                 (stub buffer-file-name => "/test/controllers/foo/bar/users_controller_test.rb")
-                (projectile-rails-current-resource-name)))))
+                (projectile-rails-current-resource-name))))
+ (desc "assets"
+       (expect '("user" "user" "user" "user")
+               (projectile-rails-test-asset-resource-names "stylesheets/users.css" "stylesheets/users.css.scss" "stylesheets/admin/users.scss" "stylesheets/users.sass"))
+       (expect '("user" "user" "user" "user")
+               (projectile-rails-test-asset-resource-names "javascripts/users.js" "javascripts/users.js.coffee" "javascripts/admin/users.coffee" "javascripts/users.ts"))))

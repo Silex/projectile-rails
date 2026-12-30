@@ -113,3 +113,17 @@ Feature: Finding current resource
     And I turn on projectile-rails-mode
     When I run command "projectile-rails-find-current-migration" selecting "12345678901235_create_teams"
     Then I am in file "db/migrate/12345678901235_create_teams.rb"
+
+  Scenario: Finding current stylesheet
+    Given file "app/assets/stylesheets/users.scss" exists
+    And I open the app file "app/models/user.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-stylesheet"
+    Then I am in file "app/assets/stylesheets/users.scss"
+
+  Scenario: Finding current javascript
+    Given file "app/assets/javascripts/users.coffee" exists
+    And I open the app file "app/models/user.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-javascript"
+    Then I am in file "app/assets/javascripts/users.coffee"

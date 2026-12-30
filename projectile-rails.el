@@ -134,13 +134,13 @@
   :type 'regexp)
 
 (defcustom projectile-rails-javascript-re
-  "\\.js\\(?:\\.\\(?:coffee\\|ts\\)\\)?\\'"
+  "\\.\\(?:js\\(?:\\.\\(?:coffee\\|ts\\)\\)?\\|jsx\\|coffee\\|tsx?\\)\\'"
   "Regexp for filtering for Javascript/altJS files."
   :group 'projectile-rails
   :type 'regexp)
 
 (defcustom projectile-rails-stylesheet-re
-  "\\.css\\(?:\\.\\(?:scss\\|sass\\|less\\)\\)?\\'"
+  "\\.\\(?:css\\(?:\\.\\(?:scss\\|sass\\|less\\)\\)?\\|scss\\|sass\\|less\\)\\'"
   "Regexp for filtering for stylesheet files."
   :group 'projectile-rails
   :type 'regexp)
@@ -769,8 +769,8 @@ ARG is passed straight to function `rake-find-task'."
     "/app/controllers/\\(?:.+/\\)?\\(.+\\)_controller\\.rb\\'"
     "/app/views/\\(?:.+/\\)?\\([^/]+\\)/[^/]+\\'"
     "/app/helpers/\\(?:.+/\\)?\\(.+\\)_helper\\.rb\\'"
-    ,(concat "/app/assets/javascripts/\\(?:.+/\\)?\\(.+\\)" projectile-rails-javascript-re)
-    ,(concat "/app/assets/stylesheets/\\(?:.+/\\)?\\(.+\\)" projectile-rails-stylesheet-re)
+    ,(concat "/app/assets/javascripts/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-javascript-re)
+    ,(concat "/app/assets/stylesheets/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-stylesheet-re)
     "/db/migrate/.*create_\\(.+\\)\\.rb\\'"
     "/spec/.*/\\([a-z_]+?\\)\\(?:_controller\\)?_spec\\.rb\\'"
     "/test/.*/\\([a-z_]+?\\)\\(?:_controller\\)?_test\\.rb\\'"
