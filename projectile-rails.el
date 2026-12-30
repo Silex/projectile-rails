@@ -1127,10 +1127,7 @@ NAME is a path such as \"foo/bar\"."
    ((string-match-p "\\_<require_relative\\_>" line)
     (projectile-rails-ff (expand-file-name (concat (thing-at-point 'filename) ".rb"))) t)
 
-   ((string-match-p "\\_<require\\_>" line)
-    (projectile-rails-goto-gem (thing-at-point 'filename)) t)
-
-   ((string-match-p "\\_<gem\\_>" line)
+   ((string-match-p "\\_<\\(?:require\\|gem\\)\\_>" line)
     (projectile-rails-goto-gem (thing-at-point 'filename)) t)
 
    ((string-match-p "^[a-z]" name)
