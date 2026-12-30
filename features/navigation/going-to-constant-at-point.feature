@@ -104,3 +104,33 @@ Feature: Going to constant at point
     And I place the cursor between "Ba" and "r"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/controllers/concerns/bar.rb"
+
+  Scenario: Going to a lib from a ruby constant with an acronym
+    And file "lib/html_parser.rb" exists
+    And I clear the buffer and insert:
+    """
+    HTMLParser.new
+    """
+    And I place the cursor between "HTML" and "Parser"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "lib/html_parser.rb"
+
+  Scenario: Going to a lib from a ruby constant with an acronym that the application declares
+    And file "lib/oauth_client.rb" exists
+    And I open the app file "config/initializers/inflections.rb"
+    And I clear the buffer and insert:
+    """
+    ActiveSupport::Inflector.inflections(:en) do |inflect|
+      # inflect.acronym "RESTful"
+      inflect.acronym "OAuth"
+    end
+    """
+    And I save the buffer
+    And I open the app file "app/controllers/foos_controller.rb"
+    And I clear the buffer and insert:
+    """
+    OAuthClient.new
+    """
+    And I place the cursor between "OAuth" and "Client"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "lib/oauth_client.rb"

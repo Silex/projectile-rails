@@ -1196,6 +1196,31 @@ Will try to look for a template or partial file, and assets file."
   "Split NAME by '/' character and classify each of the element."
   (--map (replace-regexp-in-string "_" "" (upcase-initials it)) (split-string name "/")))
 
+(defun projectile-rails--acronyms ()
+  "Return the acronyms that the application declares, such as \"OAuth\"."
+  (let ((file (concat (projectile-rails-root) "config/initializers/inflections.rb")))
+    (when (file-readable-p file)
+      (with-temp-buffer
+        (insert-file-contents file)
+        (cl-loop while (re-search-forward "^[^#\n]*\\.acronym[ \t(]+['\"]\\([^'\"\n]+\\)['\"]" nil t)
+                 collect (match-string 1))))))
+
+(defun projectile-rails--downcase-acronyms (name)
+  "Return NAME with the acronyms of the application as separate words.
+For example \"MyOAuthClient\" gives \"My_oauthClient\"."
+  (let ((acronyms (projectile-rails--acronyms))
+        (case-fold-search nil))
+    (if (null acronyms)
+        name
+      (with-temp-buffer
+        (insert name)
+        (goto-char (point-min))
+        (while (re-search-forward (regexp-opt acronyms) nil t)
+          (unless (looking-at-p "[a-z]")
+            (let ((separator (if (string-match-p "[A-Za-z0-9]" (string (or (char-before (match-beginning 0)) ?/))) "_" "")))
+              (replace-match (concat separator (downcase (match-string 0))) t t))))
+        (buffer-string)))))
+
 (defun projectile-rails-declassify (name)
   "Convert NAME to a relative filepath."
   (let ((case-fold-search nil))
@@ -1203,9 +1228,9 @@ Will try to look for a template or partial file, and assets file."
      (replace-regexp-in-string
       "::" "/"
       (replace-regexp-in-string
-       " " "_"
+       "\\([a-z0-9]\\)\\([A-Z]\\)" "\\1_\\2"
        (replace-regexp-in-string
-        "\\([a-z]\\)\\([A-Z]\\)" "\\1 \\2" name))))))
+        "\\([A-Z]\\)\\([A-Z][a-z]\\)" "\\1_\\2" (projectile-rails--downcase-acronyms name)))))))
 
 (defun projectile-rails--server-buffer ()
   "Return the server buffer of the current application, if there is one."
