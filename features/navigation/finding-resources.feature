@@ -66,8 +66,20 @@ Feature: Finding resources
 
   Scenario: Finding component
     And file "app/javascript/packs/hello_react.jsx" exists
-    When I run command "projectile-rails-find-component" selecting "hello_react.jsx"
+    When I run command "projectile-rails-find-component" selecting "packs/hello_react.jsx"
     Then I am in file "app/javascript/packs/hello_react.jsx"
+
+  Scenario: Finding a javascript without the asset pipeline
+    And directory "app/javascript/controllers/" exists
+    And file "app/javascript/controllers/hello_controller.js" exists
+    When I run command "projectile-rails-find-javascript" selecting "controllers/hello_controller"
+    Then I am in file "app/javascript/controllers/hello_controller.js"
+
+  Scenario: Finding a javascript of the asset pipeline that is in app/javascript too
+    And file "app/assets/javascripts/both.js" exists
+    And file "app/javascript/both.js" exists
+    When I run command "projectile-rails-find-javascript" selecting "both"
+    Then I am in file "app/assets/javascripts/both.js"
 
   Scenario: Finding webpack configurations
     And file "config/webpack/configuration.js" exists

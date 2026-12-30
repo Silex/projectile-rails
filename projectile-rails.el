@@ -193,12 +193,12 @@
   :type 'regexp)
 
 (defcustom projectile-rails-javascript-dirs
-  '("app/assets/javascripts/" "lib/assets/javascripts/" "public/javascripts/")
+  '("app/assets/javascripts/" "lib/assets/javascripts/" "public/javascripts/" "app/javascript/")
   "The list of directories to look for the javascript files in."
   :group 'projectile-rails
   :type '(repeat string))
 
-(defcustom projectile-rails-component-dir "app/javascript/packs/"
+(defcustom projectile-rails-component-dir "app/javascript/"
   "The directory to look for javascript component files in."
   :group 'projectile-rails
   :type 'string)
@@ -479,15 +479,15 @@ regexp to filter files from that directory. Optional third
 element can be present in the DIRS list. The third element will
 be a prefix to be placed before the filename in the resulting
 choice. Returns a hash table with keys being short
-names (choices) and values being relative paths to the files."
+names (choices) and values being relative paths to the files.
+When several directories have the same short name, the first one wins."
   (let ((hash (make-hash-table :test 'equal)))
     (cl-loop for (dir re prefix) in dirs do
           (cl-loop for file in (projectile-rails-dir-files (projectile-rails-expand-root dir)) do
                 (when (string-match re file)
-                  (puthash
-                   (concat (or prefix "") (match-string 1 file))
-                   (concat dir file)
-                   hash))))
+                  (let ((name (concat (or prefix "") (match-string 1 file))))
+                    (unless (gethash name hash)
+                      (puthash name (concat dir file) hash))))))
     hash))
 
 (defun projectile-rails-hash-keys (hash)
