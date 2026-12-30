@@ -1,6 +1,6 @@
 [![Melpa Status](http://melpa.org/packages/projectile-rails-badge.svg)](https://melpa.org/#/projectile-rails)
 [![Melpa Stable Status](http://stable.melpa.org/packages/projectile-rails-badge.svg)](http://stable.melpa.org/#/projectile-rails)
-[![Build Status](https://github.com/asok/projectile-rails/actions/workflows/ci.yml/badge.svg)](https://github.com/asok/projectile-rails/actions/workflows/ci.yml)
+[![Build Status](https://github.com/Silex/projectile-rails/actions/workflows/ci.yml/badge.svg)](https://github.com/Silex/projectile-rails/actions/workflows/ci.yml)
 
 # Projectile Rails
 
@@ -221,7 +221,7 @@ OS X users might want to look at [exec-path-from-shell](https://github.com/purce
 ### Running pry instead of irb
 * Pry's paging is not working in emacs. It should be disabled with `Pry.config.pager = false if ENV["INSIDE_EMACS"]`. [Reference](https://github.com/pry/pry/wiki/Customization-and-configuration#pager).
 
-* When `projectile-rails-console` runs rails console using a pre-loader (zeus or spring) and pry's indent correction is enabled then pry will insert some ansi codes that are misinterpreted by `comint-mode`. A workaround is to disable the indentation correction with `Pry.config.correct_indent = false`. [Reference](https://github.com/pry/pry/wiki/Customization-and-configuration#correct-indent). [Issue](https://github.com/asok/projectile-rails/issues/12).
+* When `projectile-rails-console` runs rails console using a pre-loader (zeus or spring) and pry's indent correction is enabled then pry will insert some ansi codes that are misinterpreted by `comint-mode`. A workaround is to disable the indentation correction with `Pry.config.correct_indent = false`. [Reference](https://github.com/pry/pry/wiki/Customization-and-configuration#correct-indent). [Issue](https://github.com/Silex/projectile-rails/issues/12).
 
 ### Debugging
 
@@ -234,7 +234,7 @@ your init file:
 
 ## Contributors
 
-Here's a [list](https://github.com/asok/projectile-rails/graphs/contributors) of the people that contributed to the projects. Many thanks! :)
+Here's a [list](https://github.com/Silex/projectile-rails/graphs/contributors) of the people that contributed to the projects. Many thanks! :)
 
 ## Contribution
 
