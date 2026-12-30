@@ -811,8 +811,8 @@ Each filepath will have the path to the project discarded."
 The opened buffer will have `auto-revert-tail-mode' turned on."
   (interactive)
   (let ((logs-dir (cl-loop for dir in '("log/" "spec/dummy/log/" "test/dummy/log/")
-                       until (projectile-rails--file-exists-p dir)
-                       finally return dir)))
+                       when (projectile-rails--file-exists-p dir)
+                       return dir)))
 
         (unless logs-dir
           (user-error "No log directory found"))
