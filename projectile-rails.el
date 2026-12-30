@@ -1434,15 +1434,10 @@ If called interactively will ask user for the PARTIAL-NAME."
   (let ((at-point-re "\\.\\([^./]+\\)\\.[^./]+$")
         (at-line-re "formats\\(?:'\"\\|:\\)?\\s-*\\(?:=>\\)?\\s-*\\[[:'\"]\\([a-zA-Z0-9]+\\)['\"]?\\]")
         (respond-to-re "\\_<format\\.\\([a-z_]+\\)"))
-    (cond ((string-match at-point-re template)
-           (match-string 1 template))
-          ((string-match at-line-re (projectile-rails-current-line))
-           (match-string 1 (projectile-rails-current-line)))
-          ((string-match respond-to-re (projectile-rails-current-line))
-           (match-string 1 (projectile-rails-current-line)))
-          (t
-           (when (string-match at-point-re (buffer-file-name))
-             (match-string 1 (buffer-file-name)))))))
+    (cadr (or (s-match at-point-re template)
+              (s-match at-line-re (projectile-rails-current-line))
+              (s-match respond-to-re (projectile-rails-current-line))
+              (s-match at-point-re (buffer-file-name))))))
 
 (defun projectile-rails-template-dir (template)
   (projectile-rails-sanitize-dir-name
