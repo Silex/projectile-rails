@@ -136,24 +136,32 @@ projectile-rails-find-current-migration  | <kbd>C-c r N</kbd>                   
 projectile-rails-find-fixture            | <kbd>C-c r u</kbd>                         | Find a fixture using `projectile-completion-system`.
 projectile-rails-find-current-fixture    | <kbd>C-c r U</kbd>                         | Go to a fixture connected with the current resource.
 projectile-rails-find-javascript         | <kbd>C-c r j</kbd>                         | Find a javascript using `projectile-completion-system`.
+projectile-rails-find-current-javascript | <kbd>C-c r J</kbd>                         | Go to a javascript connected with the current resource.
+projectile-rails-find-component          | <kbd>C-c r w</kbd>                         | Find a file in `app/javascript` using `projectile-completion-system`.
 projectile-rails-find-stylesheet         | <kbd>C-c r s</kbd>                         | Find a stylesheet using `projectile-completion-system`.
+projectile-rails-find-current-stylesheet | <kbd>C-c r S</kbd>                         | Go to a stylesheet connected with the current resource.
 projectile-rails-find-log                | <kbd>C-c r o</kbd>                         | Find a log file and enable `auto-revert-tail-mode` in its buffer.
 projectile-rails-find-initializer        | <kbd>C-c r i</kbd>                         | Find an initializer file using `projectile-completion-system`.
 projectile-rails-find-environment        | <kbd>C-c r e</kbd>                         | Find an environment file using `projectile-completion-system`.
+projectile-rails-find-webpack            | <kbd>C-c r W</kbd>                         | Find a webpack configuration file using `projectile-completion-system`.
 projectile-rails-find-locale             | <kbd>C-c r a</kbd>                         | Find a locale file using `projectile-completion-system`.
 projectile-rails-find-mailer             | <kbd>C-c r @</kbd>                         | Find a mailer file using `projectile-completion-system`.
 projectile-rails-find-validator          | <kbd>C-c r d</kbd>                         | Find a validator file using `projectile-completion-system`.
 projectile-rails-find-layout             | <kbd>C-c r y</kbd>                         | Find a layout file using `projectile-completion-system`.
 projectile-rails-find-rake-task          | <kbd>C-c r k</kbd>                         | Find a rake task file using `rake-completion-system`.
 projectile-rails-find-job                | <kbd>C-c r b</kbd>                         | Find a job file using `projectile-completion-system`.
+projectile-rails-find-serializer         | <kbd>C-c r z</kbd>                         | Find a serializer using `projectile-completion-system`.
+projectile-rails-find-current-serializer | <kbd>C-c r Z</kbd>                         | Go to a serializer connected with the current resource.
 projectile-rails-dbconsole               | <kbd>C-c r ! b</kbd>                       | Run `rails dbconsole` command in `sql-interactive-mode`.
 projectile-rails-console                 | <kbd>C-c r ! c</kbd>, <kbd>C-c r r</kbd>   | Run `rails console` command in `inf-ruby` buffer.
 projectile-rails-server                  | <kbd>C-c r ! s</kbd>, <kbd>C-c r R</kbd>   | Run `rails server`.
 projectile-rails-rake                    | <kbd>C-c r ! r</kbd>                       | Select a rake task to run using `rake-completion-system`.
 projectile-rails-generate                | <kbd>C-c r ! g</kbd>                       | Run `rails generate` command.
+projectile-rails-destroy                 | <kbd>C-c r ! d</kbd>                       | Run `rails destroy` command.
 projectile-rails-extract-region          | <kbd>C-c r x</kbd>                         | Extract the selected region to a partial.
 projectile-rails-goto-file-at-point      | <kbd>C-c r RET</kbd>, <kbd>C-c r g f</kbd> | Go to a file at point. Depending on the context that might be a constant, template or partial, or a gem.
 projectile-rails-goto-gemfile            | <kbd>C-c r g g</kbd>                       | Go to `Gemfile` file.
+projectile-rails-goto-package            | <kbd>C-c r g p</kbd>                       | Go to `package.json` file.
 projectile-rails-goto-routes             | <kbd>C-c r g r</kbd>                       | Go to `config/routes.rb` file.
 projectile-rails-goto-schema             | <kbd>C-c r g d</kbd>                       | Go to `db/schema.rb` file.
 projectile-rails-goto-seeds              | <kbd>C-c r g s</kbd>                       | Go to `db/seeds.rb` file.
