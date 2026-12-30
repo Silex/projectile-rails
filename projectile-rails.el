@@ -350,6 +350,15 @@ If a preloader is running the value for the given prop is returned."
 
 (defalias 'projectile-rails-with-preloader 'projectile-rails--command)
 
+(defun projectile-rails--rails-command (subcommand custom-command)
+  "Return the shell command that runs the rails SUBCOMMAND.
+It is CUSTOM-COMMAND unless that is nil."
+  (projectile-rails--command
+   :custom custom-command
+   :spring (concat projectile-rails-spring-command " rails " subcommand)
+   :zeus (concat projectile-rails-zeus-command " " subcommand)
+   :vanilla (concat projectile-rails-vanilla-command " " subcommand)))
+
 (defmacro projectile-rails-with-root (body-form)
   "Run BODY-FORM within DEFAULT-DIRECTORY set to `projectile-rails-root'."
   `(let ((default-directory (projectile-rails-root)))
@@ -876,11 +885,7 @@ but consider `projectile-rails-root'."
   "Start a rails console, asking for which if ARG is not nil."
   (interactive "P")
   (projectile-rails-with-root
-   (let ((rails-console-command (projectile-rails--command
-                                 :custom projectile-rails-custom-console-command
-                                 :spring (concat projectile-rails-spring-command " rails console")
-                                 :zeus (concat projectile-rails-zeus-command " console")
-                                 :vanilla (concat projectile-rails-vanilla-command " console"))))
+   (let ((rails-console-command (projectile-rails--rails-command "console" projectile-rails-custom-console-command)))
 
      (when (inf-ruby--irb-needs-nomultiline-p)
        (setq rails-console-command (concat rails-console-command " -- --nomultiline --noreadline")))
@@ -975,11 +980,7 @@ The buffer for interacting with SQL client is created via
           (sqli-options    (sql-get-product-feature product :sqli-options))
           (sqli-program    (sql-get-product-feature product :sqli-program))
           (sql-comint-func (sql-get-product-feature product :sqli-comint-func))
-          (commands (s-split " " (projectile-rails--command
-                                  :custom projectile-rails-custom-dbconsole-command
-                                  :spring (concat projectile-rails-spring-command " rails dbconsole")
-                                  :zeus (concat projectile-rails-zeus-command " dbconsole")
-                                  :vanilla (concat projectile-rails-vanilla-command " dbconsole")))))
+          (commands (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command))))
      (sql-set-product-feature product :sqli-login '())
      (sql-set-product-feature product :sqli-options '())
      (sql-set-product-feature product :sqli-program (car commands))
@@ -1231,10 +1232,7 @@ Each application has its own buffer."
     (if buffer
         (switch-to-buffer buffer)
       (projectile-rails-with-root
-       (compile (projectile-rails--command :spring (concat projectile-rails-spring-command " rails server")
-                                           :zeus (concat projectile-rails-zeus-command " server")
-                                           :vanilla (concat projectile-rails-vanilla-command " server")
-                                           :custom projectile-rails-custom-server-command)
+       (compile (projectile-rails--rails-command "server" projectile-rails-custom-server-command)
                 'projectile-rails-server-mode)))))
 
 (defun projectile-rails--completion-in-region ()
@@ -1255,11 +1253,7 @@ Each application has its own buffer."
   "Run rails generate command."
   (interactive)
   (projectile-rails-with-root
-   (let ((command-prefix (projectile-rails--command
-                          :custom projectile-rails-custom-generate-command
-                          :spring (concat projectile-rails-spring-command " rails generate ")
-                          :zeus (concat projectile-rails-zeus-command " generate ")
-                          :vanilla (concat projectile-rails-vanilla-command " generate "))))
+   (let ((command-prefix (projectile-rails--rails-command "generate " projectile-rails-custom-generate-command)))
      (compile
       (projectile-rails--generate-with-completion command-prefix)
       'projectile-rails-generate-mode))))
@@ -1289,11 +1283,7 @@ Each application has its own buffer."
   "Run rails destroy command."
   (interactive)
   (projectile-rails-with-root
-   (let ((command-prefix (projectile-rails--command
-                          :custom projectile-rails-custom-destroy-command
-                          :spring (concat projectile-rails-spring-command " rails destroy ")
-                          :zeus (concat projectile-rails-zeus-command " destroy ")
-                          :vanilla (concat projectile-rails-vanilla-command " destroy "))))
+   (let ((command-prefix (projectile-rails--rails-command "destroy " projectile-rails-custom-destroy-command)))
      (compile
       (projectile-rails--destroy-with-completion command-prefix)
       'projectile-rails-compilation-mode))))
