@@ -677,7 +677,7 @@ ARG is passed straight to function `rake-find-task'."
   (projectile-rails-find-resource
    "mailer: "
    '(("app/mailers/" "\\(.+\\)\\.rb$"))
-   "app/mailer/${filename}.rb"))
+   "app/mailers/${filename}.rb"))
 
 (defun projectile-rails-find-validator ()
   "Find a validator."

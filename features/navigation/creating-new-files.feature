@@ -20,3 +20,10 @@ Scenario: Creating a new template
   And I turn on projectile-rails-mode
   When I run command "projectile-rails-find-view" selecting "users/foo.html.erb" and confirm
   Then I am in file "app/views/users/foo.html.erb"
+
+Scenario: Creating a new mailer
+  Given file "app/models/user.rb" exists
+  And I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-mailer" selecting "foo_mailer" and confirm
+  Then I am in file "app/mailers/foo_mailer.rb"
