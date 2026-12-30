@@ -77,6 +77,22 @@ development:
                (projectile-rails-test-sql-product "development:\n  adapter: trilogy\n"))
        (expect 'postgres
                (projectile-rails-test-sql-product "development:\n  adapter: <%= 'postgresql' %>\n"))
+       (expect '(postgres ms oracle)
+               (--map (projectile-rails-test-sql-product (format "development:\n  adapter: %s\n" it))
+                      '("postgis" "sqlserver" "oracle_enhanced")))
+       (desc "only a url"
+             (expect '(postgres mysql)
+                     (--map (projectile-rails-test-sql-product (format "development:\n  url: %s\n" it))
+                            '("postgresql://localhost/shop" "mysql2://localhost/shop")))
+             (expect 'postgres
+                     (projectile-rails-test-sql-product "development:
+  primary:
+    url: postgres://localhost/shop
+  cache:
+    adapter: sqlite3
+"))
+             (expect "No SQL product for the adapter nil of development"
+                     (projectile-rails-test-sql-product "development:\n  url: <%= nil %>\n")))
        (desc "code that needs the application"
              (expect 'postgres
                      (projectile-rails-test-sql-product "development:

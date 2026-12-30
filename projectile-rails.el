@@ -955,6 +955,7 @@ JSON.dump(YAML.public_send(YAML.respond_to?(:unsafe_load) ? :unsafe_load : :load
 
     ("postgres"       "postgres")
     ("postgresql"     "postgres")
+    ("postgis"        "postgres")
     ("jdbcpostgresql" "postgres")
 
     ("sqlite"         "sqlite")
@@ -966,7 +967,9 @@ JSON.dump(YAML.public_send(YAML.respond_to?(:unsafe_load) ? :unsafe_load : :load
     ("interbase"      "interbase")
     ("linter"         "linter")
     ("ms"             "ms")
+    ("sqlserver"      "ms")
     ("oracle"         "oracle")
+    ("oracle_enhanced" "oracle")
     ("solid"          "solid")
     ("sybase"         "sybase")
     ("vertica"        "vertica"))
@@ -988,14 +991,20 @@ because the application runs in a container."
       (projectile-rails--determine-sql-product env)
     (projectile-rails--choose-sql-product)))
 
+(defun projectile-rails--database-adapter (database)
+  "Return the adapter of DATABASE, an alist, or the scheme of its url."
+  (let ((url (cdr (assoc-string "url" database))))
+    (or (cdr (assoc-string "adapter" database))
+        (and url (cadr (s-match "\\`\\([^:]+\\):" url))))))
+
 (defun projectile-rails--determine-sql-product (env)
   "Return Emacs sql adapter that should be used for the given project.
 
 ENV is the name of the rails environment. When it has several
 databases the first one is used, like rails dbconsole does."
   (let* ((config (cdr (assoc-string env (projectile-rails--db-config))))
-         (adapter (cdr (or (assoc-string "adapter" config)
-                           (--some (and (consp (cdr it)) (assoc-string "adapter" (cdr it))) config))))
+         (databases (cons config (-filter #'consp (-map #'cdr-safe config))))
+         (adapter (-some #'projectile-rails--database-adapter databases))
          (product (cadr (assoc-string adapter projectile-rails--sql-adapters->products))))
     (if product
         (intern product)
