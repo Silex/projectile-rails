@@ -76,8 +76,6 @@ If you have [yas-minor-mode or yas-global-mode](https://github.com/capitaomorte/
 (setq projectile-rails-expand-snippet nil)
 ```
 
-Note: this variable controls whether `auto-insert-mode` is configured, that is if you set this variable to nil after you opened any rails file the snippets will still be inserted. In order to disable this feature in such scenarios just disable `auto-insert-mode` instead.
-
 The skeletons are in `projectile-rails-snippets`, a list of `(REGEXP . SNIPPET)` where the first
 match wins. To change one, add an entry in front. `%s` is replaced with the name of the class:
 ```el

@@ -177,9 +177,4 @@ Scenario: Disabling the feature
   When I turn on projectile-rails-mode
   And I turn off snippet expansion
   When I open the app file "spec/models/bar_spec.rb"
-  Then I should not see:
-  """
-  # frozen_string_literal: true
-
-  require "spec_helper"
-  """
+  Then the buffer should be empty

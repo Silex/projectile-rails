@@ -1022,7 +1022,8 @@ like in a minor mode hook."
       (define-auto-insert
         current-project-cond
         [(lambda ()
-           (let ((snippet (projectile-rails-corresponding-snippet)))
+           ;; The option can have changed since this was set up
+           (let ((snippet (and projectile-rails-expand-snippet (projectile-rails-corresponding-snippet))))
              (when snippet
                (insert snippet))))
          projectile-rails-expand-yas-buffer]))))
