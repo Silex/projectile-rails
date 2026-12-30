@@ -358,8 +358,9 @@ It is CUSTOM-COMMAND unless that is nil."
    :vanilla (concat projectile-rails-vanilla-command " " subcommand)))
 
 (defmacro projectile-rails-with-root (body-form)
-  "Run BODY-FORM within DEFAULT-DIRECTORY set to `projectile-rails-root'."
-  `(let ((default-directory (projectile-rails-root)))
+  "Run BODY-FORM within DEFAULT-DIRECTORY set to `projectile-rails-root'.
+Signal a `user-error' outside a Rails application."
+  `(let ((default-directory (or (projectile-rails-root) (user-error "Not in a Rails application"))))
      ,body-form))
 
 (defmacro projectile-rails-find-current-resource (dir re fallback)
