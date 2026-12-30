@@ -91,6 +91,9 @@
        (desc "a model whose name ends like another kind"
              (expect '("print_job" "service_request")
                      (projectile-rails-test-resource-names "spec/models/" "print_job_spec.rb" "service_request_spec.rb"))))
+ (desc "serializers"
+       (expect '("user" "user")
+               (projectile-rails-test-resource-names "app/serializers/" "user_serializer.rb" "api/v1/user_serializer.rb")))
  (desc "fixtures, factories and fabricators"
        (expect '("user" "user" "user" "user")
                (projectile-rails-test-resource-names "test/" "fixtures/users.yml" "fixtures/admin/users.yml" "factories/admin/users.rb" "fabricators/admin/user_fabricator.rb")))

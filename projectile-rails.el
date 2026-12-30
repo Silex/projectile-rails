@@ -775,6 +775,7 @@ ARG is passed straight to function `rake-find-task'."
     "/app/controllers/\\(?:.+/\\)?\\(.+\\)_controller\\.rb\\'"
     "/app/views/\\(?:.+/\\)?\\([^/]+\\)/[^/]+\\'"
     "/app/helpers/\\(?:.+/\\)?\\(.+\\)_helper\\.rb\\'"
+    "/app/serializers/\\(?:.+/\\)?\\(.+\\)_serializer\\.rb\\'"
     ,(concat "/app/\\(?:assets/javascripts\\|javascript\\)/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-javascript-re)
     ,(concat "/app/assets/stylesheets/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-stylesheet-re)
     "/db/migrate/.*create_\\(.+\\)\\.rb\\'"
