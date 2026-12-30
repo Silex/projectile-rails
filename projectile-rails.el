@@ -1450,7 +1450,7 @@ If called interactively will ask user for the PARTIAL-NAME."
           default-directory))))
 
 (defun projectile-rails--goto-template-at-point (dir name format)
-  (cl-loop for processor in '("erb" "haml" "slim")
+  (cl-loop for processor in '("erb" "haml" "slim" "jbuilder" "builder" "rabl")
         for template = (s-lex-format "${dir}${name}.${format}.${processor}")
         for partial = (s-lex-format "${dir}_${name}.${format}.${processor}")
         thereis (or

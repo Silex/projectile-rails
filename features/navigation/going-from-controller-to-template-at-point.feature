@@ -50,3 +50,15 @@ Feature: Going from a controller to a template at point
     And I place the cursor between "ne" and "w"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/views/admin/users/new.js.slim"
+
+  Scenario: Going from: format.json { render :show }
+    Given file "app/views/admin/users/show.json.jbuilder" exists
+    And I open the app file "app/controllers/admin/users_controller.rb"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+    format.json { render :show }
+    """
+    And I place the cursor between ":sh" and "ow"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/views/admin/users/show.json.jbuilder"
