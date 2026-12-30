@@ -1191,10 +1191,10 @@ A constant is not a view: a line can render a serializer or a component."
   "Jump to ruby file NAME, at line LINE."
   (cond
    ((string-match-p "\\_<require_relative\\_>" line)
-    (projectile-rails-ff (expand-file-name (concat (thing-at-point 'filename) ".rb"))) t)
+    (projectile-rails-ff (expand-file-name (concat (projectile-rails-filename-at-point) ".rb"))) t)
 
    ((string-match-p "\\(?:^\\|[^.]\\)\\_<\\(?:require\\|gem\\)\\_>:?[ \t(]*['\"]" line)
-    (projectile-rails-goto-gem (thing-at-point 'filename)) t)
+    (projectile-rails-goto-gem (projectile-rails-filename-at-point)) t)
 
    ((string-match-p "^[a-z]" name)
     ;; NAME can be singular already: the inflections give canva for canvas
@@ -1624,7 +1624,7 @@ If file does not exist and ASK in not nil it will ask user to proceed."
   (projectile-rails-sanitize-name (symbol-name (symbol-at-point))))
 
 (defun projectile-rails-filename-at-point ()
-  (projectile-rails-sanitize-name (thing-at-point 'filename)))
+  (projectile-rails-sanitize-name (or (thing-at-point 'filename) (user-error "No file at point"))))
 
 (defun projectile-rails-apply-ansi-color ()
   (ansi-color-apply-on-region compilation-filter-start (point)))
