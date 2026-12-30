@@ -375,11 +375,16 @@ Argument DIR is the directory to which the search should be narrowed."
           (projectile-rails--choose-file-or-new choices files dir))
         t))))
 
+(defun projectile-rails--ensure-chosen (choice)
+  "Return CHOICE, the answer to a prompt for a file.
+Signal a `user-error' when it is empty."
+  (if (string-empty-p choice)
+      (user-error "No file chosen")
+    choice))
+
 (defun projectile-rails--choose-file-or-new (choices files dir)
   "Choose filename from FILES, or create new file from CHOICES in DIR."
-  (let ((choice (projectile-completing-read "Which exactly: " files)))
-    (when (string-empty-p choice)
-      (user-error "No file chosen"))
+  (let ((choice (projectile-rails--ensure-chosen (projectile-completing-read "Which exactly: " files))))
     (or (gethash choice choices)
         (projectile-rails--new-file-path choice choices files dir))))
 
@@ -494,9 +499,8 @@ The bound variable is \"filename\"."
       ,prompt
       (projectile-rails-hash-keys choices)
       :action (lambda (c)
-                (let* ((filepath (gethash c choices))
-                       (filename c)) ;; so `s-lex-format' can interpolate FILENAME
-                  (ignore filename) ;; there may be no NEWFILE-TEMPLATE
+                (let* ((filename (projectile-rails--ensure-chosen c)) ;; so `s-lex-format' can interpolate FILENAME
+                       (filepath (gethash filename choices)))
                   (if filepath
                       (projectile-rails-goto-file filepath)
                     (when ,newfile-template
@@ -804,9 +808,10 @@ The opened buffer will have `auto-revert-tail-mode' turned on."
         (find-file (projectile-rails-expand-root
                     (concat
                      logs-dir
-                     (projectile-completing-read
-                      "log: "
-                      (projectile-rails-list-entries 'f-files logs-dir)))))
+                     (projectile-rails--ensure-chosen
+                      (projectile-completing-read
+                       "log: "
+                       (projectile-rails-list-entries 'f-files logs-dir))))))
         (auto-revert-tail-mode +1)
         (setq-local auto-revert-verbose nil)
         (buffer-disable-undo)
