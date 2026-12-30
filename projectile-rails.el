@@ -1354,17 +1354,26 @@ Each application has its own buffer."
   (-uniq (cl-loop for (dir re) in dirs
                   append (--keep (cadr (s-match re it)) (projectile-rails-dir-files (projectile-rails-expand-root dir))))))
 
+(defun projectile-rails--complete-generator (command user-input)
+  "Return the generator that USER-INPUT, typed after COMMAND, starts.
+Ask which one when there are several, and return nil without any."
+  (let ((generators (all-completions user-input projectile-rails-generators)))
+    (cond ((member user-input generators) user-input)
+          ((cdr generators)
+           (let ((choice (projectile-completing-read command generators)))
+             (if (assoc choice projectile-rails-generators)
+                 choice
+               (user-error "No generator %s" choice))))
+          (t (car generators)))))
+
 (defun projectile-rails--destroy-with-completion (command)
   "Execute Rails destroy COMMAND with input completion."
   (let* ((user-input (projectile-rails--destroy-read command))
-         (completion (pcase (try-completion user-input projectile-rails-generators)
-                       ('t user-input) ;; it is the whole name already
-                       (completion completion)))
-         (dirs (cadr (assoc completion projectile-rails-generators)))
-         (prompt (concat command completion " ")))
-    (if completion
-        (concat prompt
-                (projectile-completing-read prompt (projectile-rails--generated-names dirs)))
+         (generator (projectile-rails--complete-generator command user-input)))
+    (if generator
+        (let ((prompt (concat command generator " "))
+              (dirs (cadr (assoc generator projectile-rails-generators))))
+          (concat prompt (projectile-completing-read prompt (projectile-rails--generated-names dirs))))
       (concat command user-input))))
 
 (defun projectile-rails-destroy ()
