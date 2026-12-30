@@ -1,10 +1,10 @@
-(defun projectile-rails-test-asset-resource-names (&rest assets)
-  "Return the resource name of each of ASSETS, paths in app/assets."
+(defun projectile-rails-test-resource-names (directory &rest files)
+  "Return the resource name of each of FILES, paths in DIRECTORY."
   (--map (with-temp-buffer
-           (setq buffer-file-name (concat "/shop/app/assets/" it))
+           (setq buffer-file-name (concat "/shop/" directory it))
            (prog1 (projectile-rails-current-resource-name)
              (set-visited-file-name nil)))
-         assets))
+         files))
 
 (expectations
  (desc "projectile-rails-current-resource-name"
@@ -80,6 +80,19 @@
                 (projectile-rails-current-resource-name))))
  (desc "assets"
        (expect '("user" "user" "user" "user")
-               (projectile-rails-test-asset-resource-names "stylesheets/users.css" "stylesheets/users.css.scss" "stylesheets/admin/users.scss" "stylesheets/users.sass"))
+               (projectile-rails-test-resource-names "app/assets/" "stylesheets/users.css" "stylesheets/users.css.scss" "stylesheets/admin/users.scss" "stylesheets/users.sass"))
        (expect '("user" "user" "user" "user")
-               (projectile-rails-test-asset-resource-names "javascripts/users.js" "javascripts/users.js.coffee" "javascripts/admin/users.coffee" "javascripts/users.ts"))))
+               (projectile-rails-test-resource-names "app/assets/" "javascripts/users.js" "javascripts/users.js.coffee" "javascripts/admin/users.coffee" "javascripts/users.ts")))
+ (desc "specs and tests of the other kinds"
+       (expect '("user" "user" "user" "user" "user" "user" "user")
+               (projectile-rails-test-resource-names "spec/" "helpers/users_helper_spec.rb" "requests/users_request_spec.rb" "requests/admin/users_spec.rb" "routing/users_routing_spec.rb" "mailers/user_mailer_spec.rb" "serializers/user_serializer_spec.rb" "jobs/user_job_spec.rb"))
+       (expect '("user" "user")
+               (projectile-rails-test-resource-names "test/" "helpers/users_helper_test.rb" "mailers/user_mailer_test.rb"))
+       (desc "a model whose name ends like another kind"
+             (expect '("print_job" "service_request")
+                     (projectile-rails-test-resource-names "spec/models/" "print_job_spec.rb" "service_request_spec.rb"))))
+ (desc "a name with a digit"
+       (expect '("oauth2_client")
+               (projectile-rails-test-resource-names "spec/" "models/oauth2_client_spec.rb"))
+       (expect '("oauth2_client")
+               (projectile-rails-test-resource-names "test/" "controllers/oauth2_clients_controller_test.rb"))))
