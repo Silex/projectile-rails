@@ -905,17 +905,29 @@ but consider `projectile-rails-root'."
         "rails"))
      (projectile-rails-mode +1))))
 
-;; Shamelessly stolen from rinari.el
+(defconst projectile-rails--db-config-script
+  "source = File.read('config/database.yml')
+yaml = begin
+  ERB.new(source, trim_mode: '-').result
+rescue StandardError, ScriptError
+  # The code needs the application, for example its credentials
+  source.gsub(/<%.*?%>/m, '')
+end
+# YAML.load rejects aliases since Ruby 3.1
+JSON.dump(YAML.public_send(YAML.respond_to?(:unsafe_load) ? :unsafe_load : :load, yaml), STDOUT)"
+  "Ruby script that prints config/database.yml as JSON.")
+
 (defun projectile-rails--db-config ()
   "Return contents of config/database.yml as a list."
-  (json-read-from-string
-   (shell-command-to-string
-    (format
-     "ruby -ryaml -rjson -e 'JSON.dump(YAML.load(ARGF.read), STDOUT)' \"%s\""
-     (projectile-rails-expand-root "config/database.yml")))))
+  (projectile-rails-with-root
+   (with-temp-buffer
+     (if (eql 0 (process-file "ruby" nil '(t nil) nil "-ryaml" "-rjson" "-rerb" "-e" projectile-rails--db-config-script))
+         (json-read-from-string (buffer-string))
+       (user-error "Could not read config/database.yml")))))
 
 (defvar projectile-rails--sql-adapters->products
   '(("mysql2"         "mysql")
+    ("trilogy"        "mysql")
     ("mysql"          "mysql")
     ("jdbcmysql"      "mysql")
 
@@ -941,12 +953,15 @@ but consider `projectile-rails-root'."
 (defun projectile-rails--determine-sql-product (env)
   "Return Emacs sql adapter that should be used for the given project.
 
-ENV is the name of the rails environment."
-  (intern
-   (car
-    (cdr
-     (assoc-string (cdr (assoc-string "adapter" (cdr (assoc-string env (projectile-rails--db-config)))))
-                   projectile-rails--sql-adapters->products)))))
+ENV is the name of the rails environment. When it has several
+databases the first one is used, like rails dbconsole does."
+  (let* ((config (cdr (assoc-string env (projectile-rails--db-config))))
+         (adapter (cdr (or (assoc-string "adapter" config)
+                           (--some (and (consp (cdr it)) (assoc-string "adapter" (cdr it))) config))))
+         (product (cadr (assoc-string adapter projectile-rails--sql-adapters->products))))
+    (if product
+        (intern product)
+      (user-error "No SQL product for the adapter %s of %s" adapter env))))
 
 (defun projectile-rails--choose-env ()
   "Return rails environment to use.
