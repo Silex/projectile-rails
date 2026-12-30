@@ -753,7 +753,8 @@ ARG is passed straight to function `rake-find-task'."
   "Find a fixture for the current resource."
   (interactive)
   (projectile-rails-find-current-resource
-   (cl-first projectile-rails-fixture-dirs)
+   (or (-first #'projectile-rails--file-exists-p projectile-rails-fixture-dirs)
+       (car projectile-rails-fixture-dirs))
    "^\\(\\(?:.+/\\)?\\(?:${singular}\\(?:_fabricator\\)?\\|${plural}\\)\\)\\.\\(?:yml\\|rb\\)$"
    'projectile-rails-find-fixture))
 
@@ -1658,11 +1659,6 @@ is slow on a long word.")
 (defun projectile-rails-current-line ()
   (buffer-substring-no-properties (line-beginning-position) (line-end-position)))
 
-(defun projectile-rails-set-fixture-dirs ()
-  (setq-local
-   projectile-rails-fixture-dirs
-   (--filter (file-exists-p (projectile-rails-expand-root it)) projectile-rails-fixture-dirs)))
-
 (defvar projectile-rails-mode-goto-map
   (let ((map (make-sparse-keymap)))
     (define-key map (kbd "f") 'projectile-rails-goto-file-at-point)
@@ -1823,8 +1819,7 @@ is slow on a long word.")
   :init-value nil
   :lighter " Rails"
   (when projectile-rails-mode
-    (and projectile-rails-add-keywords (projectile-rails-add-keywords-for-file-type))
-    (projectile-rails-set-fixture-dirs)))
+    (and projectile-rails-add-keywords (projectile-rails-add-keywords-for-file-type))))
 
 ;;;###autoload
 (defun projectile-rails-on ()

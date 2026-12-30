@@ -104,3 +104,27 @@ Scenario: Finding the current fixture next to a fixture whose name ends the same
   And I turn on projectile-rails-mode
   When I run "projectile-rails-find-current-fixture"
   Then I am in file "test/fixtures/users.yml"
+
+Scenario: Finding a fixture in a directory created after turning on the mode
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And directory "test/fixtures/" exists
+  And file "test/fixtures/users.yml" exists
+  When I run command "projectile-rails-find-fixture" selecting "users"
+  Then I am in file "test/fixtures/users.yml"
+
+Scenario: Finding the current fixture in a directory created after turning on the mode
+  Given file "app/models/user.rb" exists
+  And I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  And directory "spec/factories/" exists
+  And file "spec/factories/users.rb" exists
+  When I run "projectile-rails-find-current-fixture"
+  Then I am in file "spec/factories/users.rb"
+
+Scenario: Finding the current fixture without a directory of fixtures
+  Given file "app/models/user.rb" exists
+  And I open the app file "app/controllers/users_controller.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-current-fixture" inputting "users"
+  Then I am in file "app/controllers/users_controller.rb"
