@@ -891,7 +891,7 @@ but consider `projectile-rails-root'."
    (let ((rails-console-command (projectile-rails--command
                                  :custom projectile-rails-custom-console-command
                                  :spring (concat projectile-rails-spring-command " rails console")
-                                 :zeus "zeus console"
+                                 :zeus (concat projectile-rails-zeus-command " console")
                                  :vanilla (concat projectile-rails-vanilla-command " console"))))
 
      (when (inf-ruby--irb-needs-nomultiline-p)
