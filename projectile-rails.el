@@ -1121,21 +1121,15 @@ NAME is a path such as \"foo/bar\"."
 
 (defun projectile-rails--stylesheet-goto-file-at-point (_name line)
   "Jump to Rails stylesheet NAME, at line LINE."
-  (cond
-   ((string-match-p "^\\s-*\\*= require .+\\s-*$" line)
-    (projectile-rails-goto-asset-at-point projectile-rails-stylesheet-dirs) t)
-
-   ((string-match-p "^\\s-*\\@import .+\\s-*$" line)
-    (projectile-rails-goto-asset-at-point projectile-rails-stylesheet-dirs) t)))
+  (when (string-match-p "^\\s-*\\(?:\\*= require\\|@import\\) .+\\s-*$" line)
+    (projectile-rails-goto-asset-at-point projectile-rails-stylesheet-dirs)
+    t))
 
 (defun projectile-rails--javascript-goto-file-at-point (_name line)
   "Jump to Rails javascript file NAME, at line LINE."
-  (cond
-   ((string-match-p "^\\s-*//= require .+\\s-*$" line)
-    (projectile-rails-goto-asset-at-point projectile-rails-javascript-dirs) t)
-
-   ((string-match-p "^\\s-*\\#= require .+\\s-*$" line)
-    (projectile-rails-goto-asset-at-point projectile-rails-javascript-dirs) t)))
+  (when (string-match-p "^\\s-*\\(?://\\|#\\)= require .+\\s-*$" line)
+    (projectile-rails-goto-asset-at-point projectile-rails-javascript-dirs)
+    t))
 
 (defun projectile-rails--ruby-goto-file-at-point (name line)
   "Jump to ruby file NAME, at line LINE."
