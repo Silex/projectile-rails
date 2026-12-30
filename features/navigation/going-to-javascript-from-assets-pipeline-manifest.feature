@@ -90,3 +90,28 @@ Scenario: Going to file next to the manifest from: //= require ./user
     And I place the cursor between "use" and "r"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/assets/javascripts/admin/user.js"
+
+Scenario: Going to file from: //= require jquery, next to a file whose name starts the same
+    Given file "app/assets/javascripts/jquery.cookie.js" exists
+    And file "app/assets/javascripts/jquery.js" exists
+    And I open the app file "app/assets/javascripts/application.js"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+     //= require jquery
+    """
+    And I place the cursor between "jque" and "ry"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/assets/javascripts/jquery.js"
+
+Scenario: Going to a file with another extension from: //= require user
+    Given file "app/assets/javascripts/user.js.erb" exists
+    And I open the app file "app/assets/javascripts/application.js"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+     //= require user
+    """
+    And I place the cursor between "use" and "r"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/assets/javascripts/user.js.erb"

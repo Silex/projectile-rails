@@ -1382,12 +1382,18 @@ Signal a `user-error' with the command output when it is not found."
   "Open the directory of the gem providing GEM, a require path or gem name."
   (dired (projectile-rails--gem-path (car (s-split "/" gem)))))
 
-(defun projectile-rails--asset-re (path)
-  "Return a regexp for the end of the path of the asset that PATH names.
-PATH can leave out the extension, and the underscore of a partial."
-  (format "%s_?%s\\(?:\\.[^/]+\\)?\\'"
-          (regexp-quote (or (file-name-directory path) ""))
-          (regexp-quote (file-name-nondirectory path))))
+(defun projectile-rails--asset-res (directory path)
+  "Return regexps for the asset that PATH names in DIRECTORY, a regexp.
+PATH can leave out the extension, and the underscore of a partial. The
+first regexp only accepts the extensions of the scripts and stylesheets,
+because the end of another name looks like an extension: jquery.cookie.js
+is not jquery."
+  (let ((name (format "\\`%s%s_?%s"
+                      directory
+                      (regexp-quote (or (file-name-directory path) ""))
+                      (regexp-quote (file-name-nondirectory path)))))
+    (list (format "%s\\(?:\\'\\|%s\\|%s\\)" name projectile-rails-javascript-re projectile-rails-stylesheet-re)
+          (format "%s\\.[^/]+\\'" name))))
 
 (defun projectile-rails-goto-asset-at-point (dirs)
   "Try to find and go to an asset under the point.
@@ -1400,11 +1406,11 @@ the point comes before one that is deeper in DIRS. A path that starts with
          (path (file-relative-name (expand-file-name name) (projectile-rails-root)))
          (assets (cl-loop for dir in dirs
                           append (--map (concat dir it) (projectile-rails-dir-files (projectile-rails-expand-root dir)))))
-         (dirs-re (concat "\\`" (regexp-opt dirs)))
-         (asset (cl-loop for re in (list (and relative (concat "\\`" (projectile-rails--asset-re path)))
-                                         (concat dirs-re (projectile-rails--asset-re name))
-                                         (concat dirs-re ".*/" (projectile-rails--asset-re name)))
-                         thereis (and re (--first (string-match-p re it) assets)))))
+         (dirs-re (regexp-opt dirs))
+         (asset (cl-loop for re in (append (and relative (projectile-rails--asset-res "" path))
+                                           (projectile-rails--asset-res dirs-re name)
+                                           (projectile-rails--asset-res (concat dirs-re ".*/") name))
+                         thereis (--first (string-match-p re it) assets))))
     (projectile-rails-ff (and asset (projectile-rails-expand-root asset)))))
 
 (defun projectile-rails-goto-constant-at-point ()
