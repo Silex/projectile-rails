@@ -417,22 +417,27 @@ that the names leave out. It gets the end that CHOICES leave out, such as
     (concat (if same-dir (concat (file-name-directory path) (file-name-nondirectory name)) (concat base name))
             (unless (file-name-extension name) suffix))))
 
+(defconst projectile-rails--spring-environment-command
+  "ruby -rtmpdir -e 'print [RUBY_VERSION, ENV[%q(XDG_RUNTIME_DIR)] || Dir.tmpdir, Process.uid].join(10.chr)'"
+  "Shell command that prints what the path of the pid file of Spring depends on.")
+
 (defun projectile-rails-spring-p ()
-  "Return t if spring is running."
-  (let ((root (directory-file-name (projectile-rails-root))))
+  "Return t if spring is running, on the host where the application is."
+  (let* ((root (directory-file-name (projectile-rails-root)))
+         (local-root (file-local-name root)))
     (or
      ;; Older versions
      (file-exists-p (format "%s/tmp/spring/spring.pid" root))
      ;; 0.9.2+
-     (file-exists-p (format "%s/spring/%s.pid" temporary-file-directory (md5 root)))
+     (file-exists-p (expand-file-name (format "spring/%s.pid" (md5 local-root)) (temporary-file-directory)))
      ;; 1.2.0+
-     (let* ((path (or (getenv "XDG_RUNTIME_DIR") temporary-file-directory))
-            (ruby-version (shell-command-to-string "ruby -e 'print RUBY_VERSION'"))
-            (application-id (md5 (concat ruby-version root))))
-       (or
-        (file-exists-p (format "%s/spring/%s.pid" path application-id))
-        ;; 1.5.0+
-        (file-exists-p (format "%s/spring-%s/%s.pid" path (user-real-uid) application-id)))))))
+     (pcase (split-string (shell-command-to-string projectile-rails--spring-environment-command) "\n")
+       (`(,ruby-version ,directory ,uid)
+        (let ((application-id (md5 (concat ruby-version local-root))))
+          (--any-p (file-exists-p (concat (file-remote-p root) directory it))
+                   (list (format "/spring/%s.pid" application-id)
+                         ;; 1.5.0+
+                         (format "/spring-%s/%s.pid" uid application-id)))))))))
 
 (defun projectile-rails-zeus-p ()
   "Return t if zeus is running."
