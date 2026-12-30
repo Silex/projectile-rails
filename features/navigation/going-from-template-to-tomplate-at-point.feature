@@ -98,3 +98,52 @@ Scenario: Going to a template that does not exist, in a directory that does not 
   """
   And I place the cursor between "me" and "nu"
   Then running "projectile-rails-goto-file-at-point" should fail with "Could not find the html template menu"
+
+Scenario: Going to an HTML partial from a JavaScript template
+  Given file "app/views/users/_user.html.erb" exists
+  And I open the app file "app/views/users/create.js.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'users/user'
+  """
+  And I place the cursor between "users/us" and "er"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in file "app/views/users/_user.html.erb"
+
+Scenario: Going to an HTML partial from a Turbo Stream template
+  Given file "app/views/users/_user.html.erb" exists
+  And I open the app file "app/views/users/create.turbo_stream.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'users/user'
+  """
+  And I place the cursor between "users/us" and "er"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in file "app/views/users/_user.html.erb"
+
+Scenario: Preferring the JavaScript partial from a JavaScript template
+  Given file "app/views/users/_user.html.erb" exists
+  And file "app/views/users/_user.js.erb" exists
+  And I open the app file "app/views/users/create.js.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'users/user'
+  """
+  And I place the cursor between "users/us" and "er"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in file "app/views/users/_user.js.erb"
+
+Scenario: Not going to an HTML partial from a JSON template
+  Given file "app/views/users/_user.html.erb" exists
+  And I open the app file "app/views/users/show.json.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'users/user'
+  """
+  And I place the cursor between "users/us" and "er"
+  When I run "projectile-rails-goto-file-at-point"
+  Then I am in a dired buffer "app/views/users/"

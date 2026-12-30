@@ -1520,20 +1520,27 @@ If called interactively will ask user for the PARTIAL-NAME."
                  (projectile-rails-ff template)
                  (projectile-rails-ff partial))))
 
+(defun projectile-rails--html-fallback-p (format)
+  "Return t if the current file renders the HTML templates too, as Rails does.
+FORMAT is the format of the template that it renders."
+  (and (member format '("js" "turbo_stream"))
+       (string-match-p (concat "\\." format "\\.[^./]+\\'") (buffer-file-name))
+       t))
+
 (defun projectile-rails-goto-template-at-point ()
   "Visit a template or a partial under the point.
 The format is assumed to be html when nothing around the point tells it.
+A JavaScript or Turbo Stream template can render an HTML one too.
 If there is no such template open the directory it should be in, when
 that exists."
   (interactive)
   (let* ((template (projectile-rails-filename-at-point))
          (dir (projectile-rails-template-dir template))
          (name (projectile-rails-template-name template))
-         (format (or (projectile-rails-template-format template) "html")))
-    (or (projectile-rails--goto-template-at-point dir name format)
-        (projectile-rails--goto-template-at-point (projectile-rails-expand-root "app/views/application/")
-                                                  name
-                                                  format)
+         (format (or (projectile-rails-template-format template) "html"))
+         (formats (if (projectile-rails--html-fallback-p format) (list format "html") (list format))))
+    (or (cl-loop for template-dir in (list dir (projectile-rails-expand-root "app/views/application/"))
+                 thereis (--some (projectile-rails--goto-template-at-point template-dir name it) formats))
         (if (file-directory-p dir)
             (progn
               (message "Could not find the %s template %s" format name)
