@@ -145,12 +145,6 @@
   :group 'projectile-rails
   :type 'regexp)
 
-(defcustom projectile-rails-errors-re
-  "\\([0-9A-Za-z@_./\:-]+\\.rb\\):?\\([0-9]+\\)?"
-  "The regex used to find errors with file paths."
-  :group 'projectile-rails
-  :type 'regexp)
-
 (defcustom projectile-rails-generate-filepath-re
   "^\\s-+\\(?:create\\|exists\\|conflict\\|skip\\)\\s-+\\(.+\\)$"
   "The regex used to find file paths in `projectile-rails-generate-mode'."
