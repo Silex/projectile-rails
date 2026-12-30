@@ -114,11 +114,36 @@ end")
     (f-delete it t))
   (mapc #'projectile-rails-test-touch-file projectile-rails-test-app-files))
 
+(defun projectile-rails-test-kill-buffers ()
+  "Kill the buffers of the application.
+One left visiting a file makes a later `find-file' ask whether to reread
+it from disk."
+  (--each (buffer-list)
+    (with-current-buffer it
+      (when (or projectile-rails-mode
+                (and (or buffer-file-name (derived-mode-p 'dired-mode))
+                     (file-in-directory-p default-directory projectile-rails-test-app-path)))
+        ;; Internal buffers such as " *load*" are still in use by ecukes.
+        (if (string-prefix-p " " (buffer-name))
+            (projectile-rails-mode -1)
+          (kill-buffer))))))
+
 (require 'espuds)
 (require 'ert)
 
+;; Ecukes writes it in the current directory, which is the deleted application at the end.
+(setq ecukes-failing-scenarios-file (f-expand ".ecukes-failing-scenarios" projectile-rails-root-path))
+
 ;; Ecukes runs no scenario when a step has no definition, but exits with 0.
 (add-hook 'ecukes-reporter-steps-without-definition-hook (lambda (_steps) (kill-emacs 1)) t)
+
+;; After an error, Emacs 31 reads the script of Ecukes again from its start, so
+;; the scenarios would run a second time in the deleted application.
+(add-hook 'ecukes-reporter-end-hook
+          (lambda (stats)
+            (when (> (alist-get 'steps-failed stats) 0)
+              (ecukes-quit 1)))
+          t)
 
 (Setup
  ;; This needs to be set before the package is required.
@@ -137,6 +162,9 @@ end")
  (yas-global-mode))
 
 (Before
+ ;; Ecukes runs the background of a feature even when it runs none of its
+ ;; scenarios, and then runs no After.
+ (projectile-rails-test-kill-buffers)
  (projectile-rails-test-reset-app)
  (switch-to-buffer "*scratch*")
  (cd projectile-rails-test-app-path)
@@ -148,17 +176,7 @@ end")
 (After
  (yas-exit-all-snippets)
  (auto-insert-mode -1)
- ;; A buffer left visiting a file makes a later `find-file' ask whether to
- ;; reread it from disk.
- (--each (buffer-list)
-   (with-current-buffer it
-     (when (or projectile-rails-mode
-               (and (or buffer-file-name (derived-mode-p 'dired-mode))
-                    (file-in-directory-p default-directory projectile-rails-test-app-path)))
-       ;; Internal buffers such as " *load*" are still in use by ecukes.
-       (if (string-prefix-p " " (buffer-name))
-           (projectile-rails-mode -1)
-         (kill-buffer))))))
+ (projectile-rails-test-kill-buffers))
 
 (Teardown
  ;;todo: come up with something that works
