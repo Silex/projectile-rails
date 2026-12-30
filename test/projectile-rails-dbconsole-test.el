@@ -15,22 +15,37 @@ there is an error."
            (user-error (cadr err))))
       (delete-directory default-directory t))))
 
-(defun projectile-rails-test-dbconsole-command (custom-command)
-  "Return the program and the arguments that dbconsole runs for CUSTOM-COMMAND."
-  (let ((projectile-rails-custom-dbconsole-command custom-command)
-        command)
-    (with-mock
-     (stub projectile-rails-root => temporary-file-directory)
-     (stub projectile-rails--choose-env => "development")
-     (stub projectile-rails--determine-sql-product => 'postgres)
-     (cl-letf (((symbol-function 'sql-product-interactive)
-                (lambda (product)
-                  (funcall (sql-get-product-feature product :sqli-comint-func) product nil)))
-               ((symbol-function 'sql-comint)
-                (lambda (product arguments &rest _)
-                  (setq command (cons (sql-get-product-feature product :sqli-program) arguments)))))
-       (projectile-rails-dbconsole)
-       command))))
+(defun projectile-rails-test-dbconsoles (custom-command &rest consoles)
+  "Run dbconsole with CUSTOM-COMMAND for each (APPLICATION ENV) of CONSOLES.
+Return the command that the buffer shown each time runs. The bin/rails of
+each application prints its command, then keeps running."
+  (let ((dir (file-truename (make-temp-file "projectile-rails-dbconsoles" t)))
+        (projectile-rails-custom-dbconsole-command custom-command)
+        (kill-buffer-query-functions nil)
+        (sql-login-delay 0)
+        (buffers (buffer-list)))
+    (unwind-protect
+        (--map
+         (let* ((root (format "%s/%s/" dir (car it)))
+                (rails (concat root "bin/rails")))
+           (unless (file-exists-p rails)
+             (make-directory (file-name-directory rails) t)
+             (write-region "#!/bin/sh\necho \"$0 $*\"\nexec sleep 30\n" nil rails nil 'silent)
+             (set-file-modes rails #o755))
+           (with-mock
+            (stub projectile-rails-root => root)
+            (stub projectile-rails--choose-env => (cadr it))
+            (stub projectile-rails--determine-sql-product => 'postgres)
+            (save-window-excursion
+              (projectile-rails-dbconsole)
+              (with-current-buffer (window-buffer)
+                (with-timeout (5 (error "No output in %s" (buffer-name)))
+                  (while (= (count-lines (point-min) (point-max)) 0)
+                    (accept-process-output nil 0.1)))
+                (s-chop-prefix (concat dir "/") (s-trim (buffer-string)))))))
+         consoles)
+      (mapc #'kill-buffer (-difference (buffer-list) buffers))
+      (delete-directory dir t))))
 
 (defun projectile-rails-test-program-after-failed-dbconsole ()
   "Run dbconsole with a program that does not exist.
@@ -83,8 +98,8 @@ production:
              (expect "Could not read config/database.yml"
                      (projectile-rails-test-sql-product "development: [\n"))))
  (desc "projectile-rails-dbconsole with a custom command"
-       (expect '("bin/rails" "dbconsole")
-               (projectile-rails-test-dbconsole-command "bin/rails dbconsole")))
+       (expect '("shop/bin/rails dbconsole")
+               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "development"))))
  (desc "projectile-rails-dbconsole with a program that does not exist"
        (expect '(missing-program "psql")
                (projectile-rails-test-program-after-failed-dbconsole))))
