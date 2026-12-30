@@ -104,6 +104,11 @@
         (should (string-match-p (regexp-quote message)
                                 (cadr (should-error (call-interactively (intern command)) :type 'user-error))))))
 
+(Then "^extracting the region to \"\\(.+\\)\" should fail with \"\\(.+\\)\"$"
+      (lambda (partial-name message)
+        (should (equal (cdr (should-error (projectile-rails-extract-region (expand-file-name partial-name)) :type 'user-error))
+                       (list message)))))
+
 (Then "^projectile-rails should be turned on"
       (lambda ()
         (should projectile-rails-mode)))

@@ -299,7 +299,8 @@ The maximum size (in lines) of the compilation buffer used by
 (defvar projectile-rails-extracted-region-snippet
   '(("erb"  . "<%%= render '%s' %%>")
     ("haml" . "= render '%s'")
-    ("slim" . "= render '%s'"))
+    ("slim" . "= render '%s'")
+    ("jbuilder" . "json.partial! '%s'"))
   "A template used to insert text after extracting a region.")
 
 (defvar projectile-rails-server-buffer-name "*projectile-rails-server*")
@@ -1475,13 +1476,16 @@ the point comes before one that is deeper in DIRS. A path that starts with
 If called interactively will ask user for the PARTIAL-NAME."
   (interactive (list (file-truename (read-file-name "The name of the partial: " default-directory))))
   (let ((projectile-rails-expand-snippet nil)
+        (view (projectile-rails--view-p (buffer-file-name)))
         (snippet (cdr (assoc (f-ext partial-name) projectile-rails-extracted-region-snippet)))
         (path (replace-regexp-in-string "\/_" "/" (s-chop-prefix
                                                    (projectile-rails-expand-root "app/views/")
                                                    (replace-regexp-in-string "\\.[^/]*\\'" "" partial-name)))))
+    (when (and view (not snippet))
+      (user-error "No way to render the partial %s is known" (file-name-nondirectory partial-name)))
     (kill-region (region-beginning) (region-end))
     (deactivate-mark)
-    (when (projectile-rails--view-p (buffer-file-name))
+    (when view
       (insert (format snippet path))
       (indent-according-to-mode)
       (when (not (looking-at-p "\n"))

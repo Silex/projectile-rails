@@ -72,3 +72,36 @@ Scenario: Extracting a region to a partial under a directory with a dot
     <%= render 'admin/v1.2/user' %>
   </div>
   """
+
+Scenario: Extracting a region of a jbuilder template
+  Given file "app/views/users/show.json.jbuilder" exists
+  And I open the app file "app/views/users/show.json.jbuilder"
+  And I clear the buffer and insert:
+  """
+  json.name @user.name
+  json.id @user.id
+  """
+  When I turn on projectile-rails-mode
+  And I select "json.name @user.name"
+  And I run command "projectile-rails-extract-region" inputting "_user.json.jbuilder"
+  Then I am in file "app/views/users/_user.json.jbuilder"
+  And I should see "json.name @user.name"
+  When I switch to buffer "show.json.jbuilder"
+  Then I should not see "json.name @user.name"
+  And I should see:
+  """
+  json.partial! 'users/user'
+  json.id @user.id
+  """
+
+Scenario: Extracting a region to a partial that has no known way to be rendered
+  Given file "app/views/users/show.text.rabl" exists
+  And I open the app file "app/views/users/show.text.rabl"
+  And I clear the buffer and insert:
+  """
+  attributes :name
+  """
+  When I turn on projectile-rails-mode
+  And I select "attributes :name"
+  Then extracting the region to "_user.text.rabl" should fail with "No way to render the partial _user.text.rabl is known"
+  And I should see "attributes :name"
