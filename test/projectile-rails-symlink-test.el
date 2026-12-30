@@ -22,4 +22,9 @@
                    (set-mark (point-min))
                    (cl-letf (((symbol-function 'read-file-name) (lambda (&rest _) (expand-file-name "_user.html.erb"))))
                      (call-interactively #'projectile-rails-extract-region))
-                   (with-current-buffer view (buffer-string)))))))
+                   (with-current-buffer view (buffer-string))))))
+ (desc "going to a constant in an application opened through a symbolic link"
+       (expect '("user.rb")
+               (projectile-rails-test-with-linked-app '("app/models/comment.rb" "app/models/user.rb")
+                 (find-file "app/models/comment.rb")
+                 (mapcar #'file-name-nondirectory (projectile-rails--constant-files "User"))))))

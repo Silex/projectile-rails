@@ -1541,7 +1541,8 @@ the point comes before one that is deeper in DIRS. A path that starts with
                          ;; 3. Look in code directories
                          code-dirs)))
          (lookup-paths (--map (f-join it (s-chop-prefix "/" file-name)) lookup-dirs)))
-    (-uniq (-filter #'f-exists? lookup-paths))))
+    ;; The same file can have two paths when the application is behind a symbolic link
+    (cl-remove-duplicates (-filter #'f-exists? lookup-paths) :test #'file-equal-p :from-end t)))
 
 (defun projectile-rails--code-directories ()
   (let ((app-dirs (projectile-rails-list-entries 'f-directories "app/")))
