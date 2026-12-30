@@ -312,19 +312,21 @@ The maximum size (in lines) of the compilation buffer used by
   "The path to the Zeus socket file.")
 
 (defvar projectile-rails-generators
-  '(("assets" (("app/assets/"
-                "app/assets/\\(?:stylesheets\\|javascripts\\)/\\(.+?\\)\\..+$")))
-    ("controller" (("app/controllers/" "app/controllers/\\(.+\\)_controller\\.rb$")))
-    ("generator" (("lib/generator/" "lib/generators/\\(.+\\)$")))
-    ("helper" (("app/helpers/" "app/helpers/\\(.+\\)_helper.rb$")))
-    ("integration_test" (("test/integration/" "test/integration/\\(.+\\)_test\\.rb$")))
-    ("job" (("app/jobs/" "app/jobs/\\(.+\\)_job\\.rb$")))
-    ("mailer" (("app/mailers/" "app/mailers/\\(.+\\)\\.rb$")))
-    ("migration" (("db/migrate/" "db/migrate/[0-9]+_\\(.+\\)\\.rb$")))
-    ("model" (("app/models/" "app/models/\\(.+\\)\\.rb$")))
-    ("resource" (("app/models/" "app/models/\\(.+\\)\\.rb$")))
-    ("scaffold" (("app/models/" "app/models/\\(.+\\)\\.rb$")))
-    ("task" (("lib/tasks/" "lib/tasks/\\(.+\\)\\.rake$")))))
+  '(("assets" (("app/assets/" "\\(?:stylesheets\\|javascripts\\)/\\(.+?\\)\\..+$")))
+    ("controller" (("app/controllers/" "\\(.+\\)_controller\\.rb$")))
+    ("generator" (("lib/generators/" "\\(.+\\)/[^/]+_generator\\.rb$")))
+    ("helper" (("app/helpers/" "\\(.+\\)_helper\\.rb$")))
+    ("integration_test" (("test/integration/" "\\(.+\\)_test\\.rb$")))
+    ("job" (("app/jobs/" "\\(.+\\)_job\\.rb$")))
+    ("mailer" (("app/mailers/" "\\(.+\\)\\.rb$")))
+    ("migration" (("db/migrate/" "[0-9]+_\\(.+\\)\\.rb$")))
+    ("model" (("app/models/" "\\(.+\\)\\.rb$")))
+    ("resource" (("app/models/" "\\(.+\\)\\.rb$")))
+    ("scaffold" (("app/models/" "\\(.+\\)\\.rb$")))
+    ("task" (("lib/tasks/" "\\(.+\\)\\.rake$"))))
+  "The generators, as a list of (NAME ((DIR RE))).
+RE matches the files of the generator, relative to DIR. Its first group
+is the name that was given to the generator.")
 
 (defun projectile-rails--command (&rest cases)
   "Check for the presence of pre-loaders and return corresponding value.
@@ -1292,6 +1294,11 @@ Each application has its own buffer."
     (define-key keymap (kbd "<tab>") 'exit-minibuffer)
     (read-from-minibuffer command nil keymap)))
 
+(defun projectile-rails--generated-names (dirs)
+  "Return the names of what was generated in DIRS, a list of (DIR RE)."
+  (-uniq (cl-loop for (dir re) in dirs
+                  append (--keep (cadr (s-match re it)) (projectile-rails-dir-files (projectile-rails-expand-root dir))))))
+
 (defun projectile-rails--destroy-with-completion (command)
   "Execute Rails destroy COMMAND with input completion."
   (let* ((user-input (projectile-rails--destroy-read command))
@@ -1302,9 +1309,7 @@ Each application has its own buffer."
          (prompt (concat command completion " ")))
     (if completion
         (concat prompt
-                (projectile-completing-read
-                 prompt
-                 (projectile-rails-hash-keys (projectile-rails-choices dirs))))
+                (projectile-completing-read prompt (projectile-rails--generated-names dirs)))
       (concat command user-input))))
 
 (defun projectile-rails-destroy ()
