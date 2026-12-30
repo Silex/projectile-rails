@@ -362,8 +362,9 @@ The bound variables are \"singular\" and \"plural\".
 Argument DIR is the directory to which the search should be narrowed."
   `(let* ((singular (projectile-rails-current-resource-name))
           (plural (inflection-pluralize-string singular))
+          (dir ,dir)
           (choices (projectile-rails-choices
-                    (list (list ,dir (s-lex-format ,re)))))
+                    (list (list dir (s-lex-format ,re)))))
           (files (projectile-rails-hash-keys choices)))
      (ignore plural) ;; RE may use only SINGULAR
      (if (eq files ())
@@ -371,15 +372,32 @@ Argument DIR is the directory to which the search should be narrowed."
        (projectile-rails-goto-file
         (if (= (length files) 1)
             (gethash (-first-item files) choices)
-          (projectile-rails--choose-file-or-new choices files))))))
+          (projectile-rails--choose-file-or-new choices files dir))
+        t))))
 
-(defun projectile-rails--choose-file-or-new (choices files)
-  "Choose filename from FILES, or create new file from CHOICES."
-  (let* ((choice (projectile-completing-read "Which exactly: " files))
-         (candidate (gethash choice choices)))
-    (if (f-exists? (projectile-rails-expand-root candidate))
-        candidate
-      (concat (f-dirname (gethash (-first-item files) choices)) choice))))
+(defun projectile-rails--choose-file-or-new (choices files dir)
+  "Choose filename from FILES, or create new file from CHOICES in DIR."
+  (let ((choice (projectile-completing-read "Which exactly: " files)))
+    (when (string-empty-p choice)
+      (user-error "No file chosen"))
+    (or (gethash choice choices)
+        (projectile-rails--new-file-path choice choices files dir))))
+
+(defun projectile-rails--new-file-path (name choices files dir)
+  "Return the path of a new file called NAME.
+CHOICES maps FILES to their paths. A NAME in the directory of one of
+FILES goes there, and any other is relative to the same directory as
+FILES: DIR, where they were searched, or the sub-directory of DIR that
+their names leave out. It gets the end that CHOICES leave out, such as
+\"_controller.rb\", unless it has an extension."
+  (let* ((same-dir (--first (equal (file-name-directory it) (file-name-directory name)) files))
+         (sibling (or same-dir (-first-item files)))
+         (path (gethash sibling choices))
+         (suffix (substring (file-name-nondirectory path) (length (file-name-nondirectory sibling))))
+         (bases (--map (s-chop-suffix (or (file-name-directory it) "") (file-name-directory (gethash it choices))) files))
+         (base (--max-by (> (length it) (length other)) (cons dir bases))))
+    (concat (if same-dir (concat (file-name-directory path) (file-name-nondirectory name)) (concat base name))
+            (unless (file-name-extension name) suffix))))
 
 (defun projectile-rails-spring-p ()
   "Return t if spring is running."
