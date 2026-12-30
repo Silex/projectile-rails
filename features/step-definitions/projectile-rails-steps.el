@@ -27,7 +27,6 @@
         (And (s-lex-format "I type \"${argument}\""))
         (And "I execute the action chain")))
 
-
 (When "^I run \\(projectile-rails-\\(?:destroy\\|generate\\)\\) inputting \"\\(.+\\)\" and \\(?:selecting\\|the name\\) \"\\(.+\\)\""
       (lambda (command partial-input name)
         (When "I start an action chain")
@@ -81,9 +80,6 @@
         (And (s-lex-format "I type \"${command}\""))
         (And "I execute the action chain")))
 
-(When "^I sleep for \\([0-9]+\\) seconds"
-      (lambda(seconds) (sit-for (string-to-int seconds))))
-
 (Given "^spring is running"
        (lambda ()
          (f-touch projectile-rails-test-spring-pid-file)))
@@ -97,11 +93,6 @@
          (let ((sock-file (concat projectile-rails-test-zeus-pid-file "s")))
            (setenv "ZEUSSOCK" sock-file)
            (f-touch sock-file))))
-
-(Given "the cache file with projectile-rails task exists"
-       (lambda ()
-         (with-temp-file projectile-rails-test-rake-cache-file
-           (insert "rake projectile-rails #a test task\n"))))
 
 (Then "^running \"\\(.+\\)\" should fail with \"\\(.+\\)\"$"
       (lambda (command message)
@@ -140,23 +131,11 @@
       (lambda ()
         (should (and auto-revert-tail-mode (not auto-revert-verbose)))))
 
-(And "I exit the snippets"
-     (lambda ()
-       (yas-exit-all-snippets)))
-
 (Then "^I am in a dired buffer \"\\(.+\\)\""
       (lambda (name)
         (should (string=
                  (dired-current-directory)
                  (projectile-rails-expand-root name)))))
-
-(And "I wait for \\([0-9]+\\) seconds"
-     (lambda (seconds)
-       (sit-for (string-to-int seconds))))
-
-(And "I print the buffer content"
-     (lambda ()
-       (print (buffer-string))))
 
 (And "I clear the buffer and insert:"
      (lambda (content)
@@ -166,10 +145,6 @@
 (When "I set read-only to false"
       (lambda ()
         (read-only-mode -1)))
-
-(Then "I should be at line \\([0-9]+\\)"
-      (lambda (line)
-        (should (= (count-lines 1 (point)) (string-to-int line)))))
 
 (When "I simulate running server with output:"
       (lambda (output)
@@ -249,19 +224,3 @@ echo \"$password\" | tr a-z A-Z
 (Then "^key \"\\(.+\\)\" should be mapped to \"\\(.+\\)\"$"
       (lambda (key command)
         (should (equal (key-binding (kbd key)) (intern command)))))
-
-(And "I debug"
-     (lambda ()
-       (print (buffer-string))))
-
-(And "^I set \\(.+\\) to \"\\(.+\\)\"$"
-     "Set some variable."
-     (lambda (var val)
-       (set (intern var) val)))
-
-(And "^I nilify \\(.+\\)$"
-     "Set some variable to nil."
-     (lambda (var)
-       (set (intern var) nil)
-       (print "nilify")
-       (print projectile-rails-custom-generate-command)))

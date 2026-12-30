@@ -81,9 +81,6 @@
 (defvar projectile-rails-test-zeus-pid-file
   (concat projectile-rails-test-app-path ".zeus.sock"))
 
-(defvar projectile-rails-test-rake-cache-file
-  (concat projectile-rails-test-app-path "/tmp/rake-output"))
-
 (defun projectile-rails-test-touch-file (filepath)
   (let ((fullpath (expand-file-name filepath projectile-rails-test-app-path)))
     (unless (file-exists-p fullpath)
