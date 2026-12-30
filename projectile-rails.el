@@ -1525,8 +1525,13 @@ Comint does not see the output of a compilation."
   (comint-watch-for-password-prompt (buffer-substring-no-properties compilation-filter-start (point))))
 
 (defun projectile-rails-find-file-line (button)
-  "Find file and goto line as described by BUTTON"
-  (find-file (button-get button 'file))
+  "Find file and goto line as described by BUTTON.
+The file is relative to the directory of the gem when BUTTON has one."
+  (let* ((gem (button-get button 'gem))
+         (file (expand-file-name (button-get button 'file) (and gem (projectile-rails--gem-path gem)))))
+    (unless (file-exists-p file)
+      (user-error "File %s does not exist" file))
+    (find-file file))
   ;; Emacs 30 and older warn about calling `goto-line' from Lisp
   (with-no-warnings
     (goto-line (string-to-number (button-get button 'line)))))
@@ -1563,8 +1568,10 @@ Comint does not see the output of a compilation."
 (defconst projectile-rails--file-line-re
   (let ((separators " \t\"'`(<["))
     (concat "\\(?:^\\|[" separators "]\\|\033\\[[0-9;]*m\\)"
+            "\\(?:\\([-_.a-z0-9]+\\) ([^ )]+) \\)?"
             "\\(\\(?:[a-z]:\\)?[^:\n\033" separators "]+\\.[a-z]+\\):\\([0-9]+\\):"))
   "Regexp matching a file and its line number in a backtrace.
+The first group is the gem, for a line like \"rack (3.1.8) lib/rack.rb:1:\".
 It matches from the start of a word only: starting at each character
 is slow on a long word.")
 
@@ -1580,10 +1587,11 @@ is slow on a long word.")
             ((re-search-forward "Processing by \\(.+\\)#\\(?:[^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-controller 'follow-link t))
             ((re-search-forward projectile-rails--file-line-re (line-end-position) t)
-             (make-button (match-beginning 1) (match-end 2)
+             (make-button (match-beginning 2) (match-end 3)
                           'type 'projectile-rails-button
-                          'file (match-string 1)
-                          'line (match-string 2))))
+                          'gem (match-string 1)
+                          'file (match-string 2)
+                          'line (match-string 3))))
       (forward-line))))
 
 (defun projectile-rails-server-terminate ()
