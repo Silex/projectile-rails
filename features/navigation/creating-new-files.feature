@@ -121,3 +121,21 @@ Scenario: Creating a new fixture when the current resource has a factory too
   And I turn on projectile-rails-mode
   When I run command "projectile-rails-find-current-fixture" selecting "test/fixtures/wheels" and confirm
   Then I am in file "test/fixtures/wheels.yml"
+
+Scenario: Creating a new locale called de
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-locale" selecting "de" and confirm
+  Then I am in file "config/locales/de.yml"
+
+Scenario: Creating a new locale called devise.de
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-locale" selecting "devise.de" and confirm
+  Then I am in file "config/locales/devise.de.yml"
+
+Scenario: Creating a new locale called fr.rb
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-locale" selecting "fr.rb" and confirm
+  Then I am in file "config/locales/fr.rb"

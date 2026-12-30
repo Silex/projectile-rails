@@ -504,15 +504,17 @@ Files that would have the same short name have their whole path instead."
     (maphash (lambda (key _value) (push key keys)) hash)
     keys))
 
-(defmacro projectile-rails-find-resource (prompt dirs &optional newfile-template)
+(defmacro projectile-rails-find-resource (prompt dirs &optional newfile-template newfile-extension)
   "Presents files from DIRS with PROMPT to the user.
 Uses `projectile-completing-read'.
 
 If users chooses a non existant file and NEWFILE-TEMPLATE is not nil
 it will use that variable to interpolate the name for the new file.
 NEWFILE-TEMPLATE will be the argument for `s-lex-format'.
-The bound variable is \"filename\"."
-  `(let ((choices (projectile-rails-choices ,dirs)))
+The bound variable is \"filename\". NEWFILE-EXTENSION is added to a name
+that no regexp of DIRS matches."
+  `(let* ((dirs ,dirs)
+          (choices (projectile-rails-choices dirs)))
      (projectile-completing-read
       ,prompt
       (projectile-rails-hash-keys choices)
@@ -522,7 +524,10 @@ The bound variable is \"filename\"."
                   (if filepath
                       (projectile-rails-goto-file filepath)
                     (when ,newfile-template
-                      (projectile-rails-goto-file (s-lex-format ,newfile-template) t))))))))
+                      (projectile-rails-goto-file
+                       (concat (s-lex-format ,newfile-template)
+                               (unless (--any-p (string-match-p (cadr it) filename) dirs) ,newfile-extension))
+                       t))))))))
 
 (defun projectile-rails-find-model ()
   "Find a model."
@@ -674,7 +679,8 @@ ARG is passed straight to function `rake-find-task'."
    "locale: "
    '(("config/locales/"
       "\\(.+\\)\\.\\(?:rb\\|yml\\)$"))
-   "config/locales/${filename}"))
+   "config/locales/${filename}"
+   ".yml"))
 
 (defun projectile-rails-find-mailer ()
   "Find a mailer."
