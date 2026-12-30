@@ -128,3 +128,23 @@ Scenario: Finding the current fixture without a directory of fixtures
   And I turn on projectile-rails-mode
   When I run command "projectile-rails-find-current-fixture" inputting "users"
   Then I am in file "app/controllers/users_controller.rb"
+
+Scenario: Finding the current factory when there is a directory of fixtures too
+  Given I open the app file "app/models/user.rb"
+  And directory "test/fixtures/" exists
+  And directory "test/fixtures/files/" exists
+  And directory "test/factories/" exists
+  And file "test/factories/users.rb" exists
+  And I turn on projectile-rails-mode
+  When I run "projectile-rails-find-current-fixture"
+  Then I am in file "test/factories/users.rb"
+
+Scenario: Choosing between the current fixture and the current factory
+  Given I open the app file "app/models/user.rb"
+  And directory "test/fixtures/" exists
+  And file "test/fixtures/users.yml" exists
+  And directory "test/factories/" exists
+  And file "test/factories/users.rb" exists
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-current-fixture" selecting "test/factories/users.rb"
+  Then I am in file "test/factories/users.rb"

@@ -111,3 +111,13 @@ Scenario: Creating a new stylesheet when the current ones have the same name
   And I turn on projectile-rails-mode
   When I run command "projectile-rails-find-current-stylesheet" selecting "car_parts" and confirm
   Then I am in file "app/assets/stylesheets/car_parts.scss"
+
+Scenario: Creating a new fixture when the current resource has a factory too
+  Given directory "test/fixtures/" exists
+  And file "test/fixtures/cars.yml" exists
+  And directory "test/factories/" exists
+  And file "test/factories/cars.rb" exists
+  And I open the app file "app/models/car.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-current-fixture" selecting "test/fixtures/wheels" and confirm
+  Then I am in file "test/fixtures/wheels.yml"

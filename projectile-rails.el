@@ -365,12 +365,13 @@ It is CUSTOM-COMMAND unless that is nil."
   "RE will be the argument to `s-lex-format'.
 
 The bound variables are \"singular\" and \"plural\".
-Argument DIR is the directory to which the search should be narrowed."
+Argument DIR is the directory to which the search should be narrowed, or
+a list of directories."
   `(let* ((singular (projectile-rails-current-resource-name))
           (plural (inflection-pluralize-string singular))
-          (dir ,dir)
-          (choices (projectile-rails-choices
-                    (list (list dir (s-lex-format ,re)))))
+          (dirs (-list ,dir))
+          (re (s-lex-format ,re))
+          (choices (projectile-rails-choices (--map (list it re) dirs)))
           (files (projectile-rails-hash-keys choices)))
      (ignore plural) ;; RE may use only SINGULAR
      (if (eq files ())
@@ -378,7 +379,7 @@ Argument DIR is the directory to which the search should be narrowed."
        (projectile-rails-goto-file
         (if (= (length files) 1)
             (gethash (-first-item files) choices)
-          (projectile-rails--choose-file-or-new choices files dir))
+          (projectile-rails--choose-file-or-new choices files dirs))
         t))))
 
 (defun projectile-rails--ensure-chosen (choice)
@@ -388,18 +389,18 @@ Signal a `user-error' when it is empty."
       (user-error "No file chosen")
     choice))
 
-(defun projectile-rails--choose-file-or-new (choices files dir)
-  "Choose filename from FILES, or create new file from CHOICES in DIR."
+(defun projectile-rails--choose-file-or-new (choices files dirs)
+  "Choose filename from FILES, or create new file from CHOICES in DIRS."
   (let ((choice (projectile-rails--ensure-chosen (projectile-completing-read "Which exactly: " files))))
     (or (gethash choice choices)
-        (projectile-rails--new-file-path choice choices files dir))))
+        (projectile-rails--new-file-path choice choices files dirs))))
 
-(defun projectile-rails--new-file-path (name choices files dir)
+(defun projectile-rails--new-file-path (name choices files dirs)
   "Return the path of a new file called NAME.
 CHOICES maps FILES to their paths. A NAME in the directory of one of
-FILES goes there, and any other is relative to the same directory as
-FILES: DIR, where they were searched, or the sub-directory of DIR that
-their names leave out. It gets the end that CHOICES leave out, such as
+FILES goes there, and any other is relative to the same directory as the
+first of FILES: the one of DIRS where it was found, or the sub-directory
+that the names leave out. It gets the end that CHOICES leave out, such as
 \"_controller.rb\", unless it has an extension."
   (let* ((same-dir (--first (equal (file-name-directory it) (file-name-directory name)) files))
          (sibling (or same-dir (-first-item files)))
@@ -407,7 +408,9 @@ their names leave out. It gets the end that CHOICES leave out, such as
          (suffix (if (equal sibling path) ;; a whole path leaves nothing out
                      (file-name-extension path t)
                    (substring (file-name-nondirectory path) (length (file-name-nondirectory sibling)))))
-         (bases (--map (s-chop-suffix (or (file-name-directory it) "") (file-name-directory (gethash it choices))) files))
+         (dir (--first (string-prefix-p it path) dirs))
+         (bases (--filter (string-prefix-p dir it)
+                          (--map (s-chop-suffix (or (file-name-directory it) "") (file-name-directory (gethash it choices))) files)))
          (base (--max-by (> (length it) (length other)) (cons dir bases))))
     (concat (if same-dir (concat (file-name-directory path) (file-name-nondirectory name)) (concat base name))
             (unless (file-name-extension name) suffix))))
@@ -755,8 +758,7 @@ ARG is passed straight to function `rake-find-task'."
   "Find a fixture for the current resource."
   (interactive)
   (projectile-rails-find-current-resource
-   (or (-first #'projectile-rails--file-exists-p projectile-rails-fixture-dirs)
-       (car projectile-rails-fixture-dirs))
+   projectile-rails-fixture-dirs
    "^\\(\\(?:.+/\\)?\\(?:${singular}\\(?:_fabricator\\)?\\|${plural}\\)\\)\\.\\(?:yml\\|rb\\)$"
    'projectile-rails-find-fixture))
 
