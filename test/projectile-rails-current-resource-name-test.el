@@ -91,6 +91,9 @@
        (desc "a model whose name ends like another kind"
              (expect '("print_job" "service_request")
                      (projectile-rails-test-resource-names "spec/models/" "print_job_spec.rb" "service_request_spec.rb"))))
+ (desc "fixtures, factories and fabricators"
+       (expect '("user" "user" "user" "user")
+               (projectile-rails-test-resource-names "test/" "fixtures/users.yml" "fixtures/admin/users.yml" "factories/admin/users.rb" "fabricators/admin/user_fabricator.rb")))
  (desc "a name with a digit"
        (expect '("oauth2_client")
                (projectile-rails-test-resource-names "spec/" "models/oauth2_client_spec.rb"))

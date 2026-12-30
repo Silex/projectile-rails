@@ -783,7 +783,7 @@ ARG is passed straight to function `rake-find-task'."
              "\\([a-z0-9_]+\\)_\\(?:helper\\|job\\|mailer\\|request\\|routing\\|serializer\\)_\\(?:spec\\|test\\)\\.rb\\'")
     "/spec/.*/\\([a-z0-9_]+?\\)\\(?:_controller\\)?_spec\\.rb\\'"
     "/test/.*/\\([a-z0-9_]+?\\)\\(?:_controller\\)?_test\\.rb\\'"
-    "/\\(?:test\\|spec\\)/\\(?:fixtures\\|factories\\|fabricators\\)/\\(.+?\\)\\(?:_fabricator\\)?\\.\\(?:yml\\|rb\\)\\'")
+    "/\\(?:test\\|spec\\)/\\(?:fixtures\\|factories\\|fabricators\\)/\\(?:.+/\\)?\\(.+?\\)\\(?:_fabricator\\)?\\.\\(?:yml\\|rb\\)\\'")
   "List of regexps for extracting a resource name from a buffer file name."
   :group 'projectile-rails
   :type '(repeat regexp))
