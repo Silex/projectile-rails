@@ -1558,7 +1558,7 @@ is slow on a long word.")
 (defun projectile-rails--log-buffer-make-buttons (start end)
   (save-excursion
     (goto-char start)
-    (while (not (= (point) end))
+    (while (< (point) end)
       (cond ((re-search-forward "Rendered \\([^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-template 'follow-link t))
             ((re-search-forward "Processing by \\(.+\\)#\\(?:[^ ]+\\)" (line-end-position) t)

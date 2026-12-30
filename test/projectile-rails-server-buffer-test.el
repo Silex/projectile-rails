@@ -92,6 +92,14 @@ The server prints more lines than that, one at a time."
  (desc "a server buffer that has reached its maximum size"
        (expect '(5 5)
                (projectile-rails-test-full-server-buffer)))
+ (desc "output without a newline that is before a text of the user"
+       (expect 1
+               (with-temp-buffer
+                 (insert "app/models/user.rb:12: ")
+                 (let ((end (point)))
+                   (insert "typed")
+                   (projectile-rails--log-buffer-make-buttons (point-min) end)
+                   (length (overlays-in (point-min) (point-max)))))))
  (desc "file links in the server buffer"
        (expect '(("app/models/user.rb" "12"))
                (projectile-rails-test-server-links "app/models/user.rb:12:in `foo'"))
