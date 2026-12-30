@@ -732,7 +732,7 @@ ARG is passed straight to function `rake-find-task'."
 (defun projectile-rails-find-current-javascript ()
   "Find a javascript for the current resource."
   (interactive)
-  (projectile-rails-find-current-resource "app/assets/javascripts/"
+  (projectile-rails-find-current-resource projectile-rails-javascript-dirs
                                           "^\\(\\(?:.+/\\)?${plural}\\)${projectile-rails-javascript-re}"
                                           'projectile-rails-find-javascript))
 
@@ -775,7 +775,7 @@ ARG is passed straight to function `rake-find-task'."
     "/app/controllers/\\(?:.+/\\)?\\(.+\\)_controller\\.rb\\'"
     "/app/views/\\(?:.+/\\)?\\([^/]+\\)/[^/]+\\'"
     "/app/helpers/\\(?:.+/\\)?\\(.+\\)_helper\\.rb\\'"
-    ,(concat "/app/assets/javascripts/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-javascript-re)
+    ,(concat "/app/\\(?:assets/javascripts\\|javascript\\)/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-javascript-re)
     ,(concat "/app/assets/stylesheets/\\(?:.+/\\)?\\(.+?\\)" projectile-rails-stylesheet-re)
     "/db/migrate/.*create_\\(.+\\)\\.rb\\'"
     ;; Only in their directory: spec/models/print_job_spec.rb is the one of PrintJob

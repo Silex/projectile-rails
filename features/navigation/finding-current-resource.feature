@@ -127,3 +127,17 @@ Feature: Finding current resource
     And I turn on projectile-rails-mode
     When I run "projectile-rails-find-current-javascript"
     Then I am in file "app/assets/javascripts/users.coffee"
+
+  Scenario: Finding current javascript in app/javascript
+    Given file "app/javascript/users.js" exists
+    And I open the app file "app/models/user.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-javascript"
+    Then I am in file "app/javascript/users.js"
+
+  Scenario: Finding current model from app/javascript
+    Given file "app/models/user.rb" exists
+    And I open the app file "app/javascript/packs/users.js"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-model"
+    Then I am in file "app/models/user.rb"
