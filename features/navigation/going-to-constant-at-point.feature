@@ -134,3 +134,13 @@ Feature: Going to constant at point
     And I place the cursor between "OAuth" and "Client"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "lib/oauth_client.rb"
+
+  Scenario: Going to a model from the parameters of a controller
+    And file "app/models/user.rb" exists
+    And I clear the buffer and insert:
+    """
+    params.require(:user).permit(:name)
+    """
+    And I place the cursor between "require(:us" and "er"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/models/user.rb"

@@ -61,3 +61,17 @@ Scenario: Going to gem at line: require 'fo', which is only a part of the name o
   When I place the cursor between "'f" and "o'"
   And I turn on projectile-rails-mode
   Then running "projectile-rails-goto-file-at-point" should fail with "Could not find gem fo"
+
+Scenario: Going to gem at a line that only has the option require: 'foo/bar'
+  Given there is foo gem in directory "vendor/required_foo/"
+  And I open the app file "Gemfile"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  gem 'foo', '0.0.0', path: './vendor/required_foo',
+    require: 'foo/bar'
+  """
+  And I save the buffer
+  When I place the cursor between "foo/b" and "ar"
+  And I run "projectile-rails-goto-file-at-point"
+  Then I am in a dired buffer "vendor/required_foo/"
