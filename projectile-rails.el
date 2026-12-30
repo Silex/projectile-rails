@@ -962,6 +962,28 @@ The candidates are based on the files found in config/environments/"
    (--map (substring it 0 -3)
     (projectile-rails-list-entries 'f-files "config/environments/"))))
 
+(defun projectile-rails--start-sql-client (product command buffer-name)
+  "Run COMMAND, a list of strings, as the client of PRODUCT in BUFFER-NAME.
+The settings of PRODUCT that this overrides are restored after."
+  (let* ((program (car command))
+         (features `((:sqli-login ())
+                     (:sqli-options ())
+                     ;; SQL mode looks in `exec-path' only, and bin/rails is in the application
+                     (:sqli-program ,(if (file-name-directory program)
+                                         (file-local-name (expand-file-name program))
+                                       program))
+                     (:sqli-comint-func ,(lambda (_ __ &optional buf-name)
+                                           (sql-comint product (cdr command) buf-name)))))
+         (original-features (--map (list (car it) (sql-get-product-feature product (car it))) features)))
+    (cl-flet ((set-features (features)
+                (cl-loop for (feature value) in features
+                         do (sql-set-product-feature product feature value))))
+      (unwind-protect
+          (progn
+            (set-features features)
+            (sql-product-interactive product buffer-name))
+        (set-features original-features)))))
+
 (defun projectile-rails-dbconsole ()
   "Run rails-dbconsole command.
 
@@ -976,28 +998,10 @@ own buffer, which is shown when its client runs already."
           ;; The whole path, because two applications can have the same directory name
           (buffer-name (format "*SQL: %s %s*" (abbreviate-file-name (directory-file-name (projectile-rails-root))) env))
           (product (projectile-rails--determine-sql-product env))
-          (commands (-snoc (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command) t)
-                           "-e" env))
-          (program (car commands))
-          (features `((:sqli-login ())
-                      (:sqli-options ())
-                      ;; SQL mode looks in `exec-path' only, and bin/rails is in the application
-                      (:sqli-program ,(if (file-name-directory program)
-                                          (file-local-name (expand-file-name program))
-                                        program))
-                      (:sqli-comint-func ,(lambda (_ __ &optional buf-name)
-                                            (sql-comint product (cdr commands) buf-name)))))
-          (original-features (--map (list (car it) (sql-get-product-feature product (car it))) features)))
+          (command (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command)))
      (if (comint-check-proc buffer-name)
          (pop-to-buffer buffer-name)
-       (cl-flet ((set-features (features)
-                   (cl-loop for (feature value) in features
-                            do (sql-set-product-feature product feature value))))
-         (unwind-protect
-             (progn
-               (set-features features)
-               (sql-product-interactive product buffer-name))
-           (set-features original-features)))))))
+       (projectile-rails--start-sql-client product (-snoc (s-split " " command t) "-e" env) buffer-name)))))
 
 (defun projectile-rails--auto-insert-setup-p (current-project-cond)
   "Check if Auto-insert mode is active.
