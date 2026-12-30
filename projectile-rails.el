@@ -1352,45 +1352,36 @@ DIRS are directories where to look for assets."
                 (not (zerop (skip-chars-forward ":")))))
      (point))))
 
+(defun projectile-rails--parent-directories (file)
+  "Return the directories from the root of the application to the one of FILE."
+  (let ((root (f-slash (f-canonical (projectile-rails-root))))
+        directories)
+    (f-traverse-upwards (lambda (directory)
+                          (push (f-canonical directory) directories)
+                          (equal root (f-slash (f-canonical directory))))
+                        (f-dirname file))
+    directories))
+
 (defun projectile-rails-find-constant (name)
-  (let* ((code-dirs (-filter #'f-exists? (-map #'projectile-rails-expand-root (projectile-rails--code-directories))))
-         (list-parent-dirs (lambda (some-file)
-                             (let ((parent-dirs '()))
-                               (f-traverse-upwards (lambda (parent-dir)
-                                                     (push (f-canonical parent-dir) parent-dirs)
-                                                     (equal (f-slash (f-canonical (projectile-rails-root))) (f-slash (f-canonical parent-dir))))
-                                                   (f-dirname some-file))
-                               parent-dirs)))
-         (file-name (format "%s.rb" (projectile-rails-declassify name)))
+  (let* ((file-name (format "%s.rb" (projectile-rails-declassify name)))
+         (code-dirs (-filter #'f-exists? (-map #'projectile-rails-expand-root (projectile-rails--code-directories))))
+         ;; The file name of a top-level constant (e.g. ::Classname) starts with a "/"
          (lookup-dirs (if (f-absolute? file-name)
-                          ;; If top-level constant (e.g. ::Classname), i.e. derived filename (/classname) starts with a "/", then:
-                          ;; Look only in code directories
                           code-dirs
-                        (-flatten (list
-                                   ;; Otherwise (relative constant):
-                                   ;; 1. Look in current file namespace
-                                   (f-no-ext buffer-file-name)
-                                   ;; 2. Look in local namespace hierarchy
-                                   (funcall list-parent-dirs buffer-file-name)
-                                   ;; 3. Look in code directories
-                                   code-dirs))))
-         ;; Strip leading "/" if present before generating lookup paths because it messes with f-join)
-         (relative-file-name (if (f-absolute? file-name)
-                                 (substring file-name 1)
-                               file-name))
-         (lookup-paths (--map (f-join it relative-file-name)
-                              lookup-dirs))
-         (choices
-          (-uniq
-           (-filter #'f-exists? lookup-paths))))
-
-    (when (= (length choices) 0)
+                        (-concat
+                         ;; 1. Look in current file namespace
+                         (list (f-no-ext buffer-file-name))
+                         ;; 2. Look in local namespace hierarchy
+                         (projectile-rails--parent-directories buffer-file-name)
+                         ;; 3. Look in code directories
+                         code-dirs)))
+         (lookup-paths (--map (f-join it (s-chop-prefix "/" file-name)) lookup-dirs))
+         (choices (-uniq (-filter #'f-exists? lookup-paths))))
+    (unless choices
       (user-error "Could not find anything"))
-
-    (cond ((= (length choices) 1)
-           (find-file (car choices)))
-          ((> (length choices) 1)
-           (find-file (projectile-completing-read "Which exactly?: " choices))))))
+    (find-file (if (cdr choices)
+                   (projectile-completing-read "Which exactly?: " choices)
+                 (car choices)))))
 
 (defun projectile-rails--code-directories ()
   (let ((app-dirs (projectile-rails-list-entries 'f-directories "app/")))
