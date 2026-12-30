@@ -976,23 +976,19 @@ The buffer for interacting with SQL client is created via
   (projectile-rails-with-root
    (let* ((env (projectile-rails--choose-env))
           (product (projectile-rails--determine-sql-product env))
-          (sqli-login      (sql-get-product-feature product :sqli-login))
-          (sqli-options    (sql-get-product-feature product :sqli-options))
-          (sqli-program    (sql-get-product-feature product :sqli-program))
-          (sql-comint-func (sql-get-product-feature product :sqli-comint-func))
-          (commands (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command))))
-     (sql-set-product-feature product :sqli-login '())
-     (sql-set-product-feature product :sqli-options '())
-     (sql-set-product-feature product :sqli-program (car commands))
-     (sql-set-product-feature product :sqli-comint-func (lambda (_ __ &optional buf-name)
-                                                          (sql-comint product (cdr commands) buf-name)))
-
-     (sql-product-interactive product)
-
-     (sql-set-product-feature product :sqli-comint-func sql-comint-func)
-     (sql-set-product-feature product :sqli-program sqli-program)
-     (sql-set-product-feature product :sqli-options sqli-options)
-     (sql-set-product-feature product :sqli-login sqli-login))))
+          (commands (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command)))
+          (features `((:sqli-login ())
+                      (:sqli-options ())
+                      (:sqli-program ,(car commands))
+                      (:sqli-comint-func ,(lambda (_ __ &optional buf-name)
+                                            (sql-comint product (cdr commands) buf-name)))))
+          (original-features (--map (list (car it) (sql-get-product-feature product (car it))) features)))
+     (cl-flet ((set-features (features)
+                 (cl-loop for (feature value) in features
+                          do (sql-set-product-feature product feature value))))
+       (set-features features)
+       (sql-product-interactive product)
+       (set-features original-features)))))
 
 (defun projectile-rails--auto-insert-setup-p (current-project-cond)
   "Check if Auto-insert mode is active.
