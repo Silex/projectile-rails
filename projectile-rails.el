@@ -1519,6 +1519,11 @@ If file does not exist and ASK in not nil it will ask user to proceed."
 (defun projectile-rails-apply-ansi-color ()
   (ansi-color-apply-on-region compilation-filter-start (point)))
 
+(defun projectile-rails--watch-for-password-prompt ()
+  "Read a password in the minibuffer when the new output asks for one.
+Comint does not see the output of a compilation."
+  (comint-watch-for-password-prompt (buffer-substring-no-properties compilation-filter-start (point))))
+
 (defun projectile-rails-find-file-line (button)
   "Find file and goto line as described by BUTTON"
   (find-file (button-get button 'file))
@@ -1843,6 +1848,7 @@ question. After that the buffer is read-only and has the keys of
   ;; Keeps the point after the question.
   (setq-local compilation-scroll-output t)
   (add-hook 'compilation-filter-hook 'projectile-rails-apply-ansi-color nil t)
+  (add-hook 'compilation-filter-hook 'projectile-rails--watch-for-password-prompt t t)
   (add-hook 'compilation-finish-functions 'projectile-rails--compilation-buffer-stop-input nil t)
   (projectile-rails-mode +1))
 

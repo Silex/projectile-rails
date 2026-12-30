@@ -45,6 +45,15 @@
 end")
   (save-buffer))
 
+(defun projectile-rails-test-create-fake-bundle (script)
+  "Put a bundle executable that runs SCRIPT, in sh, first in PATH."
+  (let* ((dir (concat projectile-rails-test-app-path "tmp/bin/"))
+         (bundle (concat dir "bundle")))
+    (make-directory dir t)
+    (f-write-text (concat "#!/bin/sh\n" script) 'utf-8 bundle)
+    (set-file-modes bundle #o755)
+    (setenv "PATH" (concat dir path-separator (getenv "PATH")))))
+
 (defun delete-fixture-files ()
   (let* ((files '("spec/fixtures/" "spec/factories/" "spec/fabricators/"
                   "test/fixtures/" "test/factories/" "test/fabricators/"))
@@ -172,3 +181,6 @@ end")
 
 (After "@rake-question"
        (setenv "PATH" (s-chop-prefix (concat projectile-rails-test-app-path "tmp/bin/" path-separator) (getenv "PATH"))))
+
+(After "@rake-password"
+       (setq-default comint-password-function nil))

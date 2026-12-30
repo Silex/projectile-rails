@@ -25,3 +25,12 @@ Scenario: Answering a question of a task
   When I place the cursor between "config/rou" and "tes"
   And I press "RET"
   Then I am in file "config/routes.rb"
+
+@rake-question @rake-password
+Scenario: Giving a password to a task
+  Given rake asks for a password, which is "sesame"
+  When I run command "projectile-rails-rake" selecting "db:drop"
+  And I switch to buffer "*projectile-rails-compilation*"
+  And I wait for the task to finish
+  Then I should see "SESAME"
+  And I should not see "sesame"

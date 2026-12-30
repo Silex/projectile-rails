@@ -208,18 +208,26 @@ echo \"answer: $answer.\"
 
 (Given "^rake asks whether to drop the database$"
        (lambda ()
-         (let* ((dir (concat projectile-rails-test-app-path "tmp/bin/"))
-                (bundle (concat dir "bundle")))
-           (make-directory dir t)
-           (f-write-text "#!/bin/sh
-printf 'Drop the database? [Yn] '
+         (projectile-rails-test-create-fake-bundle "printf 'Drop the database? [Yn] '
 read answer
 echo \"answer: $answer.\"
 echo 'config/routes.rb:1: warning: unused'
-"
-                         'utf-8 bundle)
-           (set-file-modes bundle #o755)
-           (setenv "PATH" (concat dir path-separator (getenv "PATH"))))))
+")))
+
+(Given "^rake asks for a password, which is \"\\(.+\\)\"$"
+       (lambda (password)
+         (projectile-rails-test-create-fake-bundle "printf 'Password: '
+read password
+echo \"$password\" | tr a-z A-Z
+")
+         (setq-default comint-password-function `(lambda (_prompt) ,password))))
+
+(When "^I wait for the task to finish$"
+      (lambda ()
+        (let ((process (get-buffer-process (current-buffer))))
+          (with-timeout (5 (error "The process did not finish: %s" (buffer-string)))
+            (while (get-buffer-process (current-buffer))
+              (accept-process-output process 0.1))))))
 
 (When "^I answer \"\\(.+\\)\" to the \\(?:generator\\|task\\)$"
       (lambda (answer)
