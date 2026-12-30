@@ -100,6 +100,9 @@ production:
  (desc "projectile-rails-dbconsole with a custom command"
        (expect '("shop/bin/rails dbconsole -e production")
                (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "production"))))
+ (desc "projectile-rails-dbconsole while other consoles run"
+       (expect '("shop/bin/rails dbconsole -e test" "blog/bin/rails dbconsole -e test" "shop/bin/rails dbconsole -e production" "shop/bin/rails dbconsole -e test")
+               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "test") '("blog" "test") '("shop" "production") '("shop" "test"))))
  (desc "projectile-rails-dbconsole with a program that does not exist"
        (expect '(missing-program "psql")
                (projectile-rails-test-program-after-failed-dbconsole))))

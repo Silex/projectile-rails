@@ -962,12 +962,15 @@ The candidates are based on the files found in config/environments/"
   "Run rails-dbconsole command.
 
 The buffer for interacting with SQL client is created via
-`sql-product-interactive'."
+`sql-product-interactive'. Each environment of each application has its
+own buffer, which is shown when its client runs already."
   (interactive)
   (require 'sql)
 
   (projectile-rails-with-root
    (let* ((env (projectile-rails--choose-env))
+          ;; The whole path, because two applications can have the same directory name
+          (buffer-name (format "*SQL: %s %s*" (abbreviate-file-name (directory-file-name (projectile-rails-root))) env))
           (product (projectile-rails--determine-sql-product env))
           (commands (-snoc (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command) t)
                            "-e" env))
@@ -981,14 +984,16 @@ The buffer for interacting with SQL client is created via
                       (:sqli-comint-func ,(lambda (_ __ &optional buf-name)
                                             (sql-comint product (cdr commands) buf-name)))))
           (original-features (--map (list (car it) (sql-get-product-feature product (car it))) features)))
-     (cl-flet ((set-features (features)
-                 (cl-loop for (feature value) in features
-                          do (sql-set-product-feature product feature value))))
-       (unwind-protect
-           (progn
-             (set-features features)
-             (sql-product-interactive product))
-         (set-features original-features))))))
+     (if (comint-check-proc buffer-name)
+         (pop-to-buffer buffer-name)
+       (cl-flet ((set-features (features)
+                   (cl-loop for (feature value) in features
+                            do (sql-set-product-feature product feature value))))
+         (unwind-protect
+             (progn
+               (set-features features)
+               (sql-product-interactive product buffer-name))
+           (set-features original-features)))))))
 
 (defun projectile-rails--auto-insert-setup-p (current-project-cond)
   "Check if Auto-insert mode is active.
