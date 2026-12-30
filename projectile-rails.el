@@ -1230,7 +1230,7 @@ Will try to look for a template or partial file, and assets file."
 
 (defun projectile-rails-classify (name)
   "Split NAME by '/' character and classify each of the element."
-  (--map (replace-regexp-in-string "_" "" (upcase-initials it)) (split-string name "/")))
+  (--map (mapconcat #'upcase-initials (split-string it "_") "") (split-string name "/")))
 
 (defun projectile-rails--acronyms ()
   "Return the acronyms that the application declares, such as \"OAuth\"."

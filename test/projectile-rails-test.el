@@ -37,6 +37,14 @@
                       (stub projectile-rails--acronyms => '("OAuth" "GraphQL" "HTML" "API"))
                       (mapcar #'projectile-rails-declassify
                               '("OAuthClient" "MyOAuthClient" "::OAuthClient" "GraphQLController" "HTMLAPIController" "API::V1::OAuth2Client" "Apiary::HTMLParser" "UsersController"))))))
+ (desc "projectile-rails-classify"
+       (expect '("Admin" "OrderItem")
+               (projectile-rails-classify "admin/order_item"))
+       (desc "when the underscore is a part of a word"
+             (expect '("Admin" "OrderItem")
+                     (with-temp-buffer
+                       (modify-syntax-entry ?_ "w" (set-syntax-table (make-syntax-table)))
+                       (projectile-rails-classify "admin/order_item")))))
  (desc "projectile-rails-hash-keys"
        (expect '("baz" "bar" "foo")
                (let ((hash (make-hash-table :test 'equal)))
