@@ -1298,8 +1298,7 @@ Each application has its own buffer."
          (completion (pcase (try-completion user-input projectile-rails-generators)
                        ('t user-input) ;; it is the whole name already
                        (completion completion)))
-         (dirs (cdr (-flatten-n 2 (--filter (string= completion (car it))
-                                            projectile-rails-generators))))
+         (dirs (cadr (assoc completion projectile-rails-generators)))
          (prompt (concat command completion " ")))
     (if completion
         (concat prompt
