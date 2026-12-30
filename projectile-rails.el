@@ -1191,7 +1191,7 @@ A constant is not a view: a line can render a serializer or a component."
   "Jump to ruby file NAME, at line LINE."
   (cond
    ((string-match-p "\\_<require_relative\\_>" line)
-    (projectile-rails-ff (expand-file-name (concat (projectile-rails-filename-at-point) ".rb"))) t)
+    (projectile-rails-ff (expand-file-name (projectile-rails--ensure-suffix (projectile-rails-filename-at-point) ".rb"))) t)
 
    ((and (string-match-p "\\(?:^\\|[^.]\\)\\_<require\\_>[ \t(]*['\"]" line)
          (projectile-rails--goto-lib (projectile-rails-filename-at-point))) t)
