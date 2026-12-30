@@ -36,6 +36,20 @@ gems/rack/lib/rack/etag.rb exists, and the line number, or the error."
               (user-error (car err)))))
       (delete-directory dir t))))
 
+(defun projectile-rails-test-visited-from-log (directory line)
+  "Return the file that the link in LINE of the server buffer visits.
+The server runs in DIRECTORY, where every file exists."
+  (with-temp-buffer
+    (setq default-directory directory)
+    (insert line "\n")
+    (projectile-rails--log-buffer-make-buttons (point-min) (point-max))
+    (cl-letf* ((visited nil)
+               ((symbol-function 'projectile-rails-root) (lambda () directory))
+               ((symbol-function 'file-exists-p) #'always)
+               ((symbol-function 'find-file) (lambda (path &rest _) (setq visited path))))
+      (push-button (overlay-start (car (overlays-in (point-min) (point-max)))))
+      visited)))
+
 (defun projectile-rails-test-server-buffers ()
   "Return the server buffers."
   (--filter (with-current-buffer it (derived-mode-p 'projectile-rails-server-mode)) (buffer-list)))
@@ -143,6 +157,17 @@ The server prints more lines than that, one at a time."
                (projectile-rails-test-server-labels "  Rendered collection of templates (Duration: 1.6ms)"))
        (expect nil
                (projectile-rails-test-server-labels "  Rendered inline template (Duration: 1.6ms)")))
+ (desc "clicking a template link in the server buffer"
+       (expect "/shop/app/views/users/_user.html.erb"
+               (projectile-rails-test-visited-from-log "/shop/" "  Rendered users/_user.html.erb (Duration: 1.6ms)"))
+       (expect "/shop/app/views/users/_userCard.html.erb"
+               (projectile-rails-test-visited-from-log "/shop/" "  Rendered users/_userCard.html.erb (Duration: 1.6ms)"))
+       (expect "/shop/packs/cart/app/views/carts/show.html.erb"
+               (projectile-rails-test-visited-from-log "/shop/" "  Rendered packs/cart/app/views/carts/show.html.erb (Duration: 1.6ms)"))
+       (expect "/gems/devise-4.9.4/app/views/devise/sessions/new.html.erb"
+               (projectile-rails-test-visited-from-log "/shop/" "  Rendered /gems/devise-4.9.4/app/views/devise/sessions/new.html.erb (Duration: 1.6ms)"))
+       (expect "/ssh:web:/gems/devise-4.9.4/app/views/devise/sessions/new.html.erb"
+               (projectile-rails-test-visited-from-log "/ssh:web:/shop/" "  Rendered /gems/devise-4.9.4/app/views/devise/sessions/new.html.erb (Duration: 1.6ms)")))
  (desc "file links in the server buffer"
        (expect '(("app/models/user.rb" "12"))
                (projectile-rails-test-server-links "app/models/user.rb:12:in `foo'"))

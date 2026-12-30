@@ -1679,8 +1679,21 @@ The file is relative to the directory of the gem when BUTTON has one."
   'follow-link t
   'action #'projectile-rails-find-file-line)
 
+(defun projectile-rails--on-host (path)
+  "Return the absolute PATH as one of the host where the application is."
+  (concat (file-remote-p default-directory) path))
+
 (defun projectile-rails--log-buffer-find-template (button)
-  (projectile-rails-sanitize-and-goto-file "app/views/" (button-label button)))
+  "Visit the template of BUTTON.
+Rails logs it relative to app/views, or to the root of the application
+when it is in another directory of views, or whole when it is in a gem."
+  (let ((template (button-label button)))
+    (cond ((file-name-absolute-p template)
+           (projectile-rails--visit (projectile-rails--on-host template)))
+          ((string-match-p "/app/views/" template)
+           (projectile-rails-goto-file template))
+          (t
+           (projectile-rails-goto-file (concat "app/views/" template))))))
 
 (defun projectile-rails--log-buffer-find-controller (button)
   (projectile-rails-sanitize-and-goto-file "app/controllers/" (button-label button) ".rb"))
