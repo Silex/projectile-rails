@@ -103,6 +103,20 @@ Return the name and the status of each server that is left."
       (mapc #'kill-buffer (projectile-rails-test-server-buffers))
       (delete-directory default-directory t))))
 
+(defun projectile-rails-test-links-of-chunks (&rest chunks)
+  "Return the text of the links of a server that prints CHUNKS one at a time."
+  (with-temp-buffer
+    (with-mock
+     (stub projectile-rails-mode)
+     (projectile-rails-server-mode))
+    (let ((process (start-process "server" (current-buffer) "sleep" "30")))
+      (set-process-query-on-exit-flag process nil)
+      (unwind-protect
+          (progn
+            (--each chunks (compilation-filter process it))
+            (mapcar #'button-label (--filter (overlay-get it 'button) (overlays-in (point-min) (point-max)))))
+        (delete-process process)))))
+
 (defun projectile-rails-test-full-server-buffer ()
   "Return the lines and the number of links of a server buffer of 5 lines.
 The server prints more lines than that, one at a time."
@@ -138,6 +152,17 @@ The server prints more lines than that, one at a time."
  (desc "a server buffer that has reached its maximum size"
        (expect '(5 5)
                (projectile-rails-test-full-server-buffer)))
+ (desc "output that arrives in several pieces"
+       (expect '("app/models/user.rb:12")
+               (projectile-rails-test-links-of-chunks "app/models/us" "er.rb:12:in 'name'\n"))
+       (expect '("users/_user.html.erb")
+               (projectile-rails-test-links-of-chunks "  Rendered users/_us" "er.html.erb" " (Duration: 1.6ms)\n"))
+       (expect '("app/models/user.rb:12")
+               (projectile-rails-test-links-of-chunks "app/models/user.rb:12:in 'name'" " (again)\n"))
+       (desc "after a long line"
+             (expect '(("app/models/user.rb:12") ("app/models/user.rb:12") ("app/models/user.rb:12"))
+                     (--map (projectile-rails-test-links-of-chunks (concat "from app/models/user.rb:12:" (make-string it ?x)) " (again)\n")
+                            '(900 990 1100)))))
  (desc "output without a newline that is before a text of the user"
        (expect 1
                (with-temp-buffer

@@ -1727,7 +1727,16 @@ It matches from the start of a word only: starting at each character
 is slow on a long word.")
 
 (defun projectile-rails-server-make-buttons ()
-  (projectile-rails--log-buffer-make-buttons compilation-filter-start (point)))
+  "Make the links of the new output.
+The output can start in the middle of a path, so the line where it starts
+is searched again, unless it is long: that would be slow for a line that
+arrives in many pieces."
+  (let* ((line-start (save-excursion (goto-char compilation-filter-start) (line-beginning-position)))
+         (start (if (< (- compilation-filter-start line-start) 1000) line-start compilation-filter-start)))
+    (--each (overlays-in start compilation-filter-start)
+      (when (overlay-get it 'button)
+        (delete-overlay it)))
+    (projectile-rails--log-buffer-make-buttons start (point))))
 
 (defun projectile-rails--log-buffer-make-buttons (start end)
   (save-excursion
