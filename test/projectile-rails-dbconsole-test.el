@@ -35,7 +35,7 @@ each application prints its command, then keeps running."
            (with-mock
             (stub projectile-rails-root => root)
             (stub projectile-rails--choose-env => (cadr it))
-            (stub projectile-rails--determine-sql-product => 'postgres)
+            (stub projectile-rails--sql-product => 'postgres)
             (save-window-excursion
               (projectile-rails-dbconsole)
               (with-current-buffer (window-buffer)
@@ -55,7 +55,7 @@ Return its error, and the PostgreSQL program that is set after it."
     (with-mock
      (stub projectile-rails-root => temporary-file-directory)
      (stub projectile-rails--choose-env => "development")
-     (stub projectile-rails--determine-sql-product => 'postgres)
+     (stub projectile-rails--sql-product => 'postgres)
      (list (condition-case err
                (projectile-rails-dbconsole)
              (error (and (string-match-p "missing-rails" (error-message-string err)) 'missing-program)))
@@ -97,6 +97,15 @@ production:
                      (projectile-rails-test-sql-product "development:\n  adapter: foo\n"))
              (expect "Could not read config/database.yml"
                      (projectile-rails-test-sql-product "development: [\n"))))
+ (desc "the SQL product without a local ruby"
+       (expect '(mysql "No SQL product ")
+               (let ((exec-path nil))
+                 (--map (with-mock
+                         (stub projectile-completing-read => it)
+                         (condition-case err
+                             (projectile-rails--sql-product "development")
+                           (user-error (cadr err))))
+                        '("mysql" "")))))
  (desc "projectile-rails-dbconsole with a custom command"
        (expect '("shop/bin/rails dbconsole -e production")
                (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "production"))))

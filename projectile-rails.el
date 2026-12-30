@@ -879,13 +879,21 @@ but consider `projectile-rails-root'."
   "Return t if relative FILEPATH exists within current project."
   (file-exists-p (projectile-rails-expand-root filepath)))
 
+(defun projectile-rails--irb-needs-nomultiline-p ()
+  "Return t if the IRB of the console needs the --nomultiline argument.
+Every IRB since 1.2.0 does. That is the answer too when there is no local
+IRB, because the console can run elsewhere, for example in a container."
+  (condition-case nil
+      (inf-ruby--irb-needs-nomultiline-p)
+    (error t)))
+
 (defun projectile-rails-console (arg)
   "Start a rails console, asking for which if ARG is not nil."
   (interactive "P")
   (projectile-rails-with-root
    (let ((rails-console-command (projectile-rails--rails-command "console" projectile-rails-custom-console-command)))
 
-     (when (inf-ruby--irb-needs-nomultiline-p)
+     (when (projectile-rails--irb-needs-nomultiline-p)
        (setq rails-console-command (concat rails-console-command " -- --nomultiline --noreadline")))
 
      (with-demoted-errors "Error: %S"
@@ -940,6 +948,22 @@ JSON.dump(YAML.public_send(YAML.respond_to?(:unsafe_load) ? :unsafe_load : :load
     ("sybase"         "sybase")
     ("vertica"        "vertica"))
   "Mapping between ruby libraries and Emacs sql adapters.")
+
+(defun projectile-rails--choose-sql-product ()
+  "Ask for the SQL product, and return it."
+  (let* ((products (-uniq (-map #'cadr projectile-rails--sql-adapters->products)))
+         (choice (projectile-completing-read "SQL product: " products)))
+    (if (member choice products)
+        (intern choice)
+      (user-error "No SQL product %s" choice))))
+
+(defun projectile-rails--sql-product (env)
+  "Return the SQL product of the environment ENV.
+Ask for it when there is no Ruby to read config/database.yml, for example
+because the application runs in a container."
+  (if (executable-find "ruby" t)
+      (projectile-rails--determine-sql-product env)
+    (projectile-rails--choose-sql-product)))
 
 (defun projectile-rails--determine-sql-product (env)
   "Return Emacs sql adapter that should be used for the given project.
@@ -998,7 +1022,7 @@ own buffer, which is shown when its client runs already."
    (let* ((env (projectile-rails--choose-env))
           ;; The whole path, because two applications can have the same directory name
           (buffer-name (format "*SQL: %s %s*" (abbreviate-file-name (directory-file-name (projectile-rails-root))) env))
-          (product (projectile-rails--determine-sql-product env))
+          (product (projectile-rails--sql-product env))
           (command (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command)))
      (if (comint-check-proc buffer-name)
          (pop-to-buffer buffer-name)
