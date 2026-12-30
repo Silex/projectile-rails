@@ -29,7 +29,47 @@ gems/rack/lib/rack/etag.rb exists, and the line number, or the error."
               (user-error (car err)))))
       (delete-directory dir t))))
 
+(defun projectile-rails-test-server-buffers ()
+  "Return the server buffers."
+  (--filter (with-current-buffer it (derived-mode-p 'projectile-rails-server-mode)) (buffer-list)))
+
+(defun projectile-rails-test-run-servers (&rest names)
+  "Run the server of each application in NAMES, in order.
+Return the names of the buffers it showed, then the status of the servers
+that are left after killing the first buffer."
+  (let* ((dir (file-name-as-directory (file-truename (make-temp-file "projectile-rails-servers" t))))
+         (projectile-rails-custom-server-command (or projectile-rails-custom-server-command "sleep 30"))
+         (kill-buffer-query-functions nil)
+         buffers)
+    (unwind-protect
+        (progn
+          (dolist (name names)
+            (let ((default-directory (concat dir name "/")))
+              (make-directory (concat default-directory "config") t)
+              (write-region "" nil "Gemfile" nil 'silent)
+              (write-region "" nil "config/environment.rb" nil 'silent)
+              (with-temp-buffer
+                (save-window-excursion
+                  (projectile-rails-server)
+                  (push (--first (file-equal-p (buffer-local-value 'compilation-directory it) (concat dir name))
+                                 (projectile-rails-test-server-buffers))
+                        buffers)))))
+          (let ((shown (mapcar #'buffer-name (reverse buffers))))
+            (kill-buffer (car (last buffers)))
+            (list shown (--map (process-status (get-buffer-process it)) (projectile-rails-test-server-buffers)))))
+      (mapc #'kill-buffer (projectile-rails-test-server-buffers))
+      (delete-directory dir t))))
+
 (expectations
+ (desc "server buffers"
+       (expect '(("*projectile-rails-server*" "*projectile-rails-server*") nil)
+               (projectile-rails-test-run-servers "shop" "shop"))
+       (expect '(("*projectile-rails-server*" "*projectile-rails-server*<2>") (run))
+               (projectile-rails-test-run-servers "shop" "blog"))
+       (desc "with a command that changes the directory"
+             (expect '(("*projectile-rails-server*" "*projectile-rails-server*") nil)
+                     (let ((projectile-rails-custom-server-command "cd / && sleep 30"))
+                       (projectile-rails-test-run-servers "shop" "shop")))))
  (desc "file links in the server buffer"
        (expect '(("app/models/user.rb" "12"))
                (projectile-rails-test-server-links "app/models/user.rb:12:in `foo'"))

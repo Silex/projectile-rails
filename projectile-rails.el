@@ -1222,19 +1222,32 @@ Will try to look for a template or partial file, and assets file."
        (replace-regexp-in-string
         "\\([a-z]\\)\\([A-Z]\\)" "\\1 \\2" name))))))
 
+(defun projectile-rails--server-buffer ()
+  "Return the server buffer of the current application, if there is one."
+  (let ((root (projectile-rails-root)))
+    (--first (with-current-buffer it
+               (and (derived-mode-p 'projectile-rails-server-mode)
+                    ;; A command that starts with cd changes `default-directory'
+                    (let ((default-directory compilation-directory))
+                      (equal root (projectile-rails-root)))))
+             (buffer-list))))
+
 (defun projectile-rails-server ()
-  "Run rails server command."
+  "Run rails server command, or show its buffer when it runs already.
+Each application has its own buffer."
   (interactive)
   (when (not (projectile-rails--file-exists-p "config/environment.rb"))
     (user-error "You're not running it from a rails application"))
-  (if (member projectile-rails-server-buffer-name (mapcar 'buffer-name (buffer-list)))
-      (switch-to-buffer projectile-rails-server-buffer-name)
-    (projectile-rails-with-root
-     (compile (projectile-rails--command :spring (concat projectile-rails-spring-command " rails server")
-                                         :zeus (concat projectile-rails-zeus-command " server")
-                                         :vanilla (concat projectile-rails-vanilla-command " server")
-                                         :custom projectile-rails-custom-server-command)
-              'projectile-rails-server-mode))))
+  (let ((buffer (projectile-rails--server-buffer))
+        (compilation-buffer-name-function (lambda (_mode) (generate-new-buffer-name projectile-rails-server-buffer-name))))
+    (if buffer
+        (switch-to-buffer buffer)
+      (projectile-rails-with-root
+       (compile (projectile-rails--command :spring (concat projectile-rails-spring-command " rails server")
+                                           :zeus (concat projectile-rails-zeus-command " server")
+                                           :vanilla (concat projectile-rails-vanilla-command " server")
+                                           :custom projectile-rails-custom-server-command)
+                'projectile-rails-server-mode)))))
 
 (defun projectile-rails--completion-in-region ()
   "Apply Rails generators for text completion in region."
@@ -1615,7 +1628,7 @@ is slow on a long word.")
       (forward-line))))
 
 (defun projectile-rails-server-terminate ()
-  (let ((process (get-buffer-process projectile-rails-server-buffer-name)))
+  (let ((process (get-buffer-process (current-buffer))))
     (when process (signal-process process 15))))
 
 (defun projectile-rails-generate-ff (button)
