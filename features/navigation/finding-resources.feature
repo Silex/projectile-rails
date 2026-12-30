@@ -78,8 +78,26 @@ Feature: Finding resources
   Scenario: Finding a javascript of the asset pipeline that is in app/javascript too
     And file "app/assets/javascripts/both.js" exists
     And file "app/javascript/both.js" exists
-    When I run command "projectile-rails-find-javascript" selecting "both"
+    When I run command "projectile-rails-find-javascript" selecting "app/assets/javascripts/both.js"
     Then I am in file "app/assets/javascripts/both.js"
+
+  Scenario: Finding a javascript of app/javascript that is in the asset pipeline too
+    And file "app/assets/javascripts/both.js" exists
+    And file "app/javascript/both.js" exists
+    When I run command "projectile-rails-find-javascript" selecting "app/javascript/both.js"
+    Then I am in file "app/javascript/both.js"
+
+  Scenario: Finding a javascript next to a stylesheet of the same name
+    And file "app/javascript/hello.css" exists
+    And file "app/javascript/hello.jsx" exists
+    When I run command "projectile-rails-find-javascript" selecting "app/javascript/hello.jsx"
+    Then I am in file "app/javascript/hello.jsx"
+
+  Scenario: Finding a locale that has a Ruby file too
+    And file "config/locales/en.rb" exists
+    And file "config/locales/en.yml" exists
+    When I run command "projectile-rails-find-locale" selecting "config/locales/en.yml"
+    Then I am in file "config/locales/en.yml"
 
   Scenario: Finding webpack configurations
     And file "config/webpack/configuration.js" exists

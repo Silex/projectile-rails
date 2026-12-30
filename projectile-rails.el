@@ -402,7 +402,9 @@ their names leave out. It gets the end that CHOICES leave out, such as
   (let* ((same-dir (--first (equal (file-name-directory it) (file-name-directory name)) files))
          (sibling (or same-dir (-first-item files)))
          (path (gethash sibling choices))
-         (suffix (substring (file-name-nondirectory path) (length (file-name-nondirectory sibling))))
+         (suffix (if (equal sibling path) ;; a whole path leaves nothing out
+                     (file-name-extension path t)
+                   (substring (file-name-nondirectory path) (length (file-name-nondirectory sibling)))))
          (bases (--map (s-chop-suffix (or (file-name-directory it) "") (file-name-directory (gethash it choices))) files))
          (base (--max-by (> (length it) (length other)) (cons dir bases))))
     (concat (if same-dir (concat (file-name-directory path) (file-name-nondirectory name)) (concat base name))
@@ -471,15 +473,18 @@ element can be present in the DIRS list. The third element will
 be a prefix to be placed before the filename in the resulting
 choice. Returns a hash table with keys being short
 names (choices) and values being relative paths to the files.
-When several directories have the same short name, the first one wins."
-  (let ((hash (make-hash-table :test 'equal)))
+Files that would have the same short name have their whole path instead."
+  (let ((paths-by-name (make-hash-table :test 'equal))
+        (choices (make-hash-table :test 'equal)))
     (cl-loop for (dir re prefix) in dirs do
           (cl-loop for file in (projectile-rails-dir-files (projectile-rails-expand-root dir)) do
                 (when (string-match re file)
-                  (let ((name (concat (or prefix "") (match-string 1 file))))
-                    (unless (gethash name hash)
-                      (puthash name (concat dir file) hash))))))
-    hash))
+                  (cl-pushnew (concat dir file) (gethash (concat prefix (match-string 1 file)) paths-by-name) :test #'equal))))
+    (maphash (lambda (name paths)
+               (dolist (path (reverse paths))
+                 (puthash (if (cdr paths) path name) path choices)))
+             paths-by-name)
+    choices))
 
 (defun projectile-rails-hash-keys (hash)
   "Return the keys in HASH."

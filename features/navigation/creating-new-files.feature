@@ -103,3 +103,11 @@ Scenario: Creating a new template in a sub-directory of the ones of the current 
   And I turn on projectile-rails-mode
   When I run command "projectile-rails-find-current-view" selecting "partials/_row.html.erb" and confirm
   Then I am in file "app/views/cars/partials/_row.html.erb"
+
+Scenario: Creating a new stylesheet when the current ones have the same name
+  Given file "app/assets/stylesheets/cars.css" exists
+  And file "app/assets/stylesheets/cars.css.scss" exists
+  And I open the app file "app/models/car.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-current-stylesheet" selecting "car_parts" and confirm
+  Then I am in file "app/assets/stylesheets/car_parts.scss"
