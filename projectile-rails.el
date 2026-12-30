@@ -1774,6 +1774,7 @@ is slow on a long word.")
     ["Go to current model"      projectile-rails-find-current-model]
     ["Go to current controller" projectile-rails-find-current-controller]
     ["Go to current view"       projectile-rails-find-current-view]
+    ["Go to current helper"     projectile-rails-find-current-helper]
     ["Go to current javascript" projectile-rails-find-current-javascript]
     ["Go to current stylesheet" projectile-rails-find-current-stylesheet]
     ["Go to current spec"       projectile-rails-find-current-spec]
@@ -1928,7 +1929,9 @@ question. After that the buffer is read-only and has the keys of
                      ("k" "rake task"   projectile-rails-find-rake-task)
                      ("b" "job"         projectile-rails-find-job)
                      ("z" "serializer"  projectile-rails-find-serializer)
-                     ("a" "locale"      projectile-rails-find-locale))
+                     ("a" "locale"      projectile-rails-find-locale)
+                     ("e" "environment" projectile-rails-find-environment)
+                     ("W" "webpack"     projectile-rails-find-webpack))
                     ("Find an associated resource"
                      ("M" "model"       projectile-rails-find-current-model)
                      ("V" "view"        projectile-rails-find-current-view)
@@ -2000,6 +2003,9 @@ question. After that the buffer is read-only and has the keys of
         ("k" projectile-rails-find-rake-task   "rake task")
         ("b" projectile-rails-find-job         "job")
         ("z" projectile-rails-find-serializer  "serializer")
+        ("a" projectile-rails-find-locale      "locale")
+        ("e" projectile-rails-find-environment "environment")
+        ("W" projectile-rails-find-webpack     "webpack")
 
         ("M" projectile-rails-find-current-model      "current model")
         ("V" projectile-rails-find-current-view       "current view")
