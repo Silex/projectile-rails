@@ -1,4 +1,4 @@
-;;; projectile-rails.el --- Minor mode for Rails projects based on projectile-mode -*- lexical-binding: nil; -*-
+;;; projectile-rails.el --- Minor mode for Rails projects based on projectile-mode -*- lexical-binding: t; -*-
 
 ;; Copyright (C) 2013 Adam Sokolnicki
 
@@ -397,13 +397,10 @@ The bound variables are \"singular\" and \"plural\".
 Argument DIR is the directory to which the search should be narrowed."
   `(let* ((singular (projectile-rails-current-resource-name))
           (plural (inflection-pluralize-string singular))
-          (abs-current-file (buffer-file-name (current-buffer)))
-          (current-file (if abs-current-file
-                            (file-relative-name abs-current-file
-                                                (projectile-rails-root))))
           (choices (projectile-rails-choices
                     (list (list ,dir (s-lex-format ,re)))))
           (files (projectile-rails-hash-keys choices)))
+     (ignore plural) ;; RE may use only SINGULAR
      (if (eq files ())
          (funcall ,fallback)
        (projectile-rails-goto-file
@@ -498,7 +495,7 @@ names (choices) and values being relative paths to the files."
   (if (boundp 'hash-table-keys)
       (hash-table-keys hash)
     (let (keys)
-      (maphash (lambda (key value) (setq keys (cons key keys))) hash)
+      (maphash (lambda (key _value) (setq keys (cons key keys))) hash)
       keys)))
 
 (defmacro projectile-rails-find-resource (prompt dirs &optional newfile-template)
@@ -516,6 +513,7 @@ The bound variable is \"filename\"."
       :action (lambda (c)
                 (let* ((filepath (gethash c choices))
                        (filename c)) ;; so `s-lex-format' can interpolate FILENAME
+                  (ignore filename) ;; there may be no NEWFILE-TEMPLATE
                   (if filepath
                       (projectile-rails-goto-file filepath)
                     (when ,newfile-template
@@ -997,7 +995,7 @@ The buffer for interacting with SQL client is created via
 Return t if passed CURRENT-PROJECT-COND has been activated
 with function `define-auto-insert'."
   (seq-some
-   (pcase-lambda (`(,cond . ,action))
+   (pcase-lambda (`(,cond . ,_))
      (equal current-project-cond cond))
    auto-insert-alist))
 
@@ -1104,7 +1102,7 @@ NAME is a path such as \"foo/bar\"."
         (case-fold-search nil))
     (funcall f name line)))
 
-(defun projectile-rails--views-goto-file-at-point (name line)
+(defun projectile-rails--views-goto-file-at-point (_name line)
   "Jump to Rails view NAME, at line LINE."
   (cond
    ((string-match-p "\\_<render\\_>" line)
@@ -1116,7 +1114,7 @@ NAME is a path such as \"foo/bar\"."
    ((string-match-p "\\_<stylesheet_link_tag\\_>" line)
     (projectile-rails-goto-asset-at-point projectile-rails-stylesheet-dirs) t)))
 
-(defun projectile-rails--stylesheet-goto-file-at-point (name line)
+(defun projectile-rails--stylesheet-goto-file-at-point (_name line)
   "Jump to Rails stylesheet NAME, at line LINE."
   (cond
    ((string-match-p "^\\s-*\\*= require .+\\s-*$" line)
@@ -1125,7 +1123,7 @@ NAME is a path such as \"foo/bar\"."
    ((string-match-p "^\\s-*\\@import .+\\s-*$" line)
     (projectile-rails-goto-asset-at-point projectile-rails-stylesheet-dirs) t)))
 
-(defun projectile-rails--javascript-goto-file-at-point (name line)
+(defun projectile-rails--javascript-goto-file-at-point (_name line)
   "Jump to Rails javascript file NAME, at line LINE."
   (cond
    ((string-match-p "^\\s-*//= require .+\\s-*$" line)
@@ -1539,7 +1537,7 @@ If file does not exist and ASK in not nil it will ask user to proceed."
 (defun projectile-rails--log-buffer-find-controller (button)
   (projectile-rails-sanitize-and-goto-file "app/controllers/" (button-label button) ".rb"))
 
-(defun projectile-rails--generate-buffer-make-buttons (buffer exit-code)
+(defun projectile-rails--generate-buffer-make-buttons (buffer _message)
   (with-current-buffer buffer
     (goto-char 0)
     (while (re-search-forward projectile-rails-generate-filepath-re (max-char) t)
