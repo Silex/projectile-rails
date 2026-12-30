@@ -101,7 +101,11 @@
     "validates_format_of" "validates_inclusion_of" "validates_length_of"
     "validates_numericality_of" "validates_presence_of" "validates_size_of"
     "validates_existence_of" "validates_uniqueness_of" "validates_with"
-    "enum" "after_create_commit" "after_update_commit" "after_destroy_commit")
+    "enum" "after_create_commit" "after_update_commit" "after_destroy_commit"
+    "after_save_commit" "attribute" "delegated_type" "encrypts" "generates_token_for"
+    "has_many_attached" "has_one_attached" "has_rich_text" "has_secure_password"
+    "has_secure_token" "normalizes" "store" "store_accessor"
+    "validates_absence_of" "validates_comparison_of")
   "List of keywords to highlight for models."
   :group 'projectile-rails
   :type '(repeat string))

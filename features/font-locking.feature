@@ -9,11 +9,13 @@ Scenario: Font locking models keywords
   And I insert:
   """
   validates_presence_of
+  has_one_attached
   alias_attribute
   """
   When I turn on projectile-rails-mode
   And I force font lock refresh
   Then I should see "validates_presence_of" font locked
+  And I should see "has_one_attached" font locked
   And I should see "alias_attribute" font locked
 
 Scenario: Font locking controllers keywords
