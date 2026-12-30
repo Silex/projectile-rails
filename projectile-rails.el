@@ -1112,10 +1112,12 @@ NAME is a path such as \"foo/bar\"."
         (case-fold-search nil))
     (funcall f name line)))
 
-(defun projectile-rails--views-goto-file-at-point (_name line)
-  "Jump to Rails view NAME, at line LINE."
+(defun projectile-rails--views-goto-file-at-point (name line)
+  "Jump to Rails view NAME, at line LINE.
+A constant is not a view: a line can render a serializer or a component."
   (cond
-   ((string-match-p "\\_<render\\_>" line)
+   ((and (string-match-p "\\_<render\\_>" line)
+         (not (string-match-p "^\\(::\\)?[A-Z]" name)))
     (projectile-rails-goto-template-at-point) t)
 
    ((string-match-p "\\_<javascript_include_tag\\_>" line)
@@ -1370,7 +1372,8 @@ the point comes before one that is deeper in DIRS. A path that starts with
 (defun projectile-rails-goto-constant-at-point ()
   "Try to find and go to a Ruby constant at point."
   (let ((bounds (projectile-rails--complete-bounds)))
-    (projectile-rails-find-constant (buffer-substring (car bounds) (cdr bounds)))))
+    ;; In a template, the method called on the constant can be in BOUNDS too
+    (projectile-rails-find-constant (car (s-split "\\." (buffer-substring (car bounds) (cdr bounds)))))))
 
 ;; Stolen from robe
 (defun projectile-rails--complete-bounds ()

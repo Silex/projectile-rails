@@ -144,3 +144,27 @@ Feature: Going to constant at point
     And I place the cursor between "require(:us" and "er"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/models/user.rb"
+
+  Scenario: Going to a serializer that a controller renders
+    And directory "app/serializers/" exists
+    And file "app/serializers/user_serializer.rb" exists
+    And I clear the buffer and insert:
+    """
+    render json: UserSerializer.new(user)
+    """
+    And I place the cursor between "User" and "Serializer"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/serializers/user_serializer.rb"
+
+  Scenario: Going to a component that a template renders
+    And directory "app/components/" exists
+    And file "app/components/user_component.rb" exists
+    And I open the app file "app/views/users/index.html.erb"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+    render UserComponent.new(user: @user)
+    """
+    And I place the cursor between "User" and "Component"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/components/user_component.rb"
