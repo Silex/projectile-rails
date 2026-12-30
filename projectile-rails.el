@@ -1560,6 +1560,14 @@ Comint does not see the output of a compilation."
     (use-local-map compilation-mode-map)
     (setq buffer-read-only t)))
 
+(defconst projectile-rails--file-line-re
+  (let ((separators " \t\"'`(<["))
+    (concat "\\(?:^\\|[" separators "]\\|\033\\[[0-9;]*m\\)"
+            "\\(\\(?:[a-z]:\\)?[^:\n\033" separators "]+\\.[a-z]+\\):\\([0-9]+\\):"))
+  "Regexp matching a file and its line number in a backtrace.
+It matches from the start of a word only: starting at each character
+is slow on a long word.")
+
 (defun projectile-rails-server-make-buttons ()
   (projectile-rails--log-buffer-make-buttons compilation-filter-start (point)))
 
@@ -1571,7 +1579,7 @@ Comint does not see the output of a compilation."
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-template 'follow-link t))
             ((re-search-forward "Processing by \\(.+\\)#\\(?:[^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-controller 'follow-link t))
-            ((re-search-forward "\\(?:\033\\[0m\\)?\\([-_a-zA-Z0-9./]+\\.[a-z]+\\):\\([0-9]+\\):" (line-end-position) t)
+            ((re-search-forward projectile-rails--file-line-re (line-end-position) t)
              (make-button (match-beginning 1) (match-end 2)
                           'type 'projectile-rails-button
                           'file (match-string 1)

@@ -16,4 +16,11 @@
              (expect nil
                      (projectile-rails-test-server-links "Started GET \"/\" for 127.0.0.1 at 2026-12-30 12:34:56 +0100"))
              (expect '(("app/models/user.rb" "12"))
-                     (projectile-rails-test-server-links "E, [2026-12-30T12:34:56.123456 #1] ERROR -- : app/models/user.rb:12:in `foo'")))))
+                     (projectile-rails-test-server-links "E, [2026-12-30T12:34:56.123456 #1] ERROR -- : app/models/user.rb:12:in `foo'")))
+       (desc "start of the path"
+             (expect '(("/home/me/.rvm/gems/ruby-3.4.1@shop/gems/rack-3.1.8/lib/rack/etag.rb" "29"))
+                     (projectile-rails-test-server-links "/home/me/.rvm/gems/ruby-3.4.1@shop/gems/rack-3.1.8/lib/rack/etag.rb:29:in 'call'"))
+             (expect '(("/home/me/c++/app/models/user.rb" "12"))
+                     (projectile-rails-test-server-links "  from (/home/me/c++/app/models/user.rb:12:in 'name')"))
+             (expect '(("c:/shop/app/models/user.rb" "12"))
+                     (projectile-rails-test-server-links "c:/shop/app/models/user.rb:12:in 'name'")))))
