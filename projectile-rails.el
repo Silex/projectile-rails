@@ -1559,7 +1559,7 @@ is slow on a long word.")
   (save-excursion
     (goto-char start)
     (while (< (point) end)
-      (cond ((re-search-forward "Rendered \\([^ ]+\\)" (line-end-position) t)
+      (cond ((re-search-forward "Rendered \\(?:layout \\|collection of \\)?\\([^ ]+/[^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-template 'follow-link t))
             ((re-search-forward "Processing by \\(.+\\)#\\(?:[^ ]+\\)" (line-end-position) t)
              (make-button (match-beginning 1) (match-end 1) 'action 'projectile-rails--log-buffer-find-controller 'follow-link t))

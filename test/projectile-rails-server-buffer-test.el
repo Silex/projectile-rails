@@ -6,6 +6,13 @@
     (--map (list (button-get it 'file) (button-get it 'line))
            (overlays-in (point-min) (point-max)))))
 
+(defun projectile-rails-test-server-labels (line)
+  "Return the text of each link made in LINE of the server buffer."
+  (with-temp-buffer
+    (insert line "\n")
+    (projectile-rails--log-buffer-make-buttons (point-min) (point-max))
+    (mapcar #'button-label (overlays-in (point-min) (point-max)))))
+
 (defun projectile-rails-test-click-server-link (line)
   "Click the link in LINE of the server buffer.
 Return the visited file, relative to a directory where only the file
@@ -100,6 +107,17 @@ The server prints more lines than that, one at a time."
                    (insert "typed")
                    (projectile-rails--log-buffer-make-buttons (point-min) end)
                    (length (overlays-in (point-min) (point-max)))))))
+ (desc "template links in the server buffer"
+       (expect '("users/_user.html.erb")
+               (projectile-rails-test-server-labels "  Rendered users/_user.html.erb (Duration: 1.6ms)"))
+       (expect '("layouts/application.html.erb")
+               (projectile-rails-test-server-labels "  Rendered layout layouts/application.html.erb (Duration: 1.6ms)"))
+       (expect '("users/_user.html.erb")
+               (projectile-rails-test-server-labels "  Rendered collection of users/_user.html.erb [3 times] (Duration: 1.6ms)"))
+       (expect nil
+               (projectile-rails-test-server-labels "  Rendered collection of templates (Duration: 1.6ms)"))
+       (expect nil
+               (projectile-rails-test-server-labels "  Rendered inline template (Duration: 1.6ms)")))
  (desc "file links in the server buffer"
        (expect '(("app/models/user.rb" "12"))
                (projectile-rails-test-server-links "app/models/user.rb:12:in `foo'"))
