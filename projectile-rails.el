@@ -783,9 +783,7 @@ ARG is passed straight to function `rake-find-task'."
   "Return a resource name extracted from the name of the currently visiting file."
   (let* ((file-name (buffer-file-name))
          (name (and file-name
-                    (cl-loop for re in projectile-rails-resource-name-re-list
-                          do (if (string-match re file-name)
-                                 (cl-return (match-string 1 file-name)))))))
+                    (cadr (--some (s-match it file-name) projectile-rails-resource-name-re-list)))))
     (and name
          (inflection-singularize-string name))))
 
