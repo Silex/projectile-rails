@@ -117,6 +117,9 @@ end")
 (require 'espuds)
 (require 'ert)
 
+;; Ecukes runs no scenario when a step has no definition, but exits with 0.
+(add-hook 'ecukes-reporter-steps-without-definition-hook (lambda (_steps) (kill-emacs 1)) t)
+
 (Setup
  ;; This needs to be set before the package is required.
  (setq projectile-rails-keymap-prefix (kbd "C-c r"))
