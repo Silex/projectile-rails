@@ -453,15 +453,14 @@ their names leave out. It gets the end that CHOICES leave out, such as
               (append keywords projectile-rails-active-support-keywords)))))
 
 (defun projectile-rails-dir-files (directory)
-  "Obsolete.
-Wrapper around `projectile-dir-files', list the files in DIRECTORY
-and in its sub-directories.
+  "Return the files in DIRECTORY and in its sub-directories, if it exists.
 
 Files are returned as relative paths to DIRECTORY. This function
 was created to handle the case when rails is inside a
-subdirectory, but nowadays it does nothing as
-`projectile-dir-files' does the right thing."
-  (projectile-dir-files directory))
+subdirectory. `projectile-dir-files' does the right thing nowadays,
+but it signals an error when DIRECTORY does not exist."
+  (when (file-directory-p directory)
+    (projectile-dir-files directory)))
 
 (defun projectile-rails-choices (dirs)
   "Use `projectile-rails-dir-files' function to find files in directories.

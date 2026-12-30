@@ -28,6 +28,18 @@ Scenario: Creating a new mailer
   When I run command "projectile-rails-find-mailer" selecting "foo_mailer" and confirm
   Then I am in file "app/mailers/foo_mailer.rb"
 
+Scenario: Creating the first serializer
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-serializer" selecting "user" and confirm
+  Then I am in file "app/serializers/user_serializer.rb"
+
+Scenario: Creating the first serializer of the current resource
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run command "projectile-rails-find-current-serializer" selecting "user" and confirm
+  Then I am in file "app/serializers/user_serializer.rb"
+
 Scenario: Creating a new template of the current resource
   Given directory "app/views/cars/" exists
   And directory "app/views/admin/cars/" exists
