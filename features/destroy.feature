@@ -47,3 +47,10 @@ Scenario: Running destroy model airplane after typing the whole name of the gene
   When I run projectile-rails-destroy inputting "model" and selecting "airplane"
   And I switch to buffer "*projectile-rails-compilation*"
   Then I should see "bundle exec rails destroy model airplane"
+
+Scenario: Running destroy model airplane with completion in a terminal
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run projectile-rails-destroy inputting "mo" and selecting "airplane" in a terminal
+  And I switch to buffer "*projectile-rails-compilation*"
+  Then I should see "bundle exec rails destroy model airplane"

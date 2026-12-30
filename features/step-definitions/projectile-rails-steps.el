@@ -27,14 +27,15 @@
         (And (s-lex-format "I type \"${argument}\""))
         (And "I execute the action chain")))
 
-(When "^I run \\(projectile-rails-\\(?:destroy\\|generate\\)\\) inputting \"\\(.+\\)\" and \\(?:selecting\\|the name\\) \"\\(.+\\)\""
-      (lambda (command partial-input name)
+(When "^I run \\(projectile-rails-\\(?:destroy\\|generate\\)\\) inputting \"\\(.+\\)\" and \\(?:selecting\\|the name\\) \"\\([^\"]+\\)\"\\(\\| in a terminal\\)$"
+      (lambda (command partial-input name terminal)
         (When "I start an action chain")
         (When "I press \"M-x\"")
         (And (s-lex-format "I type \"${command}\""))
         (When "I press \"<return>\"")
         (And (s-lex-format "I type \"${partial-input}\""))
-        (When "I press \"<tab>\"")
+        ;; A graphical frame sends <tab>, and a terminal TAB
+        (When (format "I press \"%s\"" (if (string-empty-p terminal) "<tab>" "TAB")))
         (And (s-lex-format "I type \"${name}\""))
         (When "I press \"<return>\"")
         (And "I execute the action chain")))

@@ -150,3 +150,10 @@ Scenario: Running generate with input 'ta' should generate a task
   When I run projectile-rails-generate inputting "ta" and the name "post"
   And I switch to buffer "*projectile-rails-generate*"
   Then I should see "bundle exec rails generate task post"
+
+Scenario: Running generate with input 'mo' in a terminal should generate a model
+  Given I open the app file "app/models/user.rb"
+  And I turn on projectile-rails-mode
+  When I run projectile-rails-generate inputting "mo" and the name "post" in a terminal
+  And I switch to buffer "*projectile-rails-generate*"
+  Then I should see "bundle exec rails generate model post"

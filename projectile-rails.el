@@ -1276,7 +1276,7 @@ Each application has its own buffer."
 (defun projectile-rails--generate-with-completion (command)
   "Execute Rails generator COMMAND with input completion."
   (let ((keymap (copy-keymap minibuffer-local-map)))
-    (define-key keymap (kbd "<tab>") 'projectile-rails--completion-in-region)
+    (define-key keymap (kbd "TAB") 'projectile-rails--completion-in-region)
     (concat command (read-from-minibuffer command nil keymap))))
 
 (defun projectile-rails-generate ()
@@ -1291,7 +1291,7 @@ Each application has its own buffer."
 (defun projectile-rails--destroy-read (command)
   "Collect user input for COMMAND."
   (let ((keymap (copy-keymap minibuffer-local-map)))
-    (define-key keymap (kbd "<tab>") 'exit-minibuffer)
+    (define-key keymap (kbd "TAB") 'exit-minibuffer)
     (read-from-minibuffer command nil keymap)))
 
 (defun projectile-rails--generated-names (dirs)
