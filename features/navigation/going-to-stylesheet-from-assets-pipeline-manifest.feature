@@ -76,3 +76,14 @@ Scenario: Going to a file of another directory from: @import "../base/colors"
     And I place the cursor between "col" and "ors"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "app/assets/stylesheets/base/colors.scss"
+
+Scenario: Going to file from: *= require user, without the mode and public/stylesheets
+    Given file "app/assets/stylesheets/user.css" exists
+    And I open the app file "app/assets/stylesheets/application.css"
+    And I clear the buffer and insert:
+    """
+     *= require user
+    """
+    And I place the cursor between "use" and "r"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/assets/stylesheets/user.css"

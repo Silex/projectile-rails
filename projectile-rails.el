@@ -1364,7 +1364,7 @@ the point comes before one that is deeper in DIRS. A path that starts with
          (relative (string-match-p "\\`['\"]?\\.\\.?/" (thing-at-point 'filename)))
          (path (file-relative-name (expand-file-name name) (projectile-rails-root)))
          (assets (cl-loop for dir in dirs
-                          append (--map (concat dir it) (projectile-dir-files (projectile-rails-expand-root dir)))))
+                          append (--map (concat dir it) (projectile-rails-dir-files (projectile-rails-expand-root dir)))))
          (dirs-re (concat "\\`" (regexp-opt dirs)))
          (asset (cl-loop for re in (list (and relative (concat "\\`" (projectile-rails--asset-re path)))
                                          (concat dirs-re (projectile-rails--asset-re name))
@@ -1658,15 +1658,6 @@ is slow on a long word.")
 (defun projectile-rails-current-line ()
   (buffer-substring-no-properties (line-beginning-position) (line-end-position)))
 
-(defun projectile-rails-set-assets-dirs ()
-  (setq-local
-   projectile-rails-javascript-dirs
-   (--filter (projectile-rails--file-exists-p it) projectile-rails-javascript-dirs))
-  (setq-local
-   projectile-rails-stylesheet-dirs
-   (--filter (projectile-rails--file-exists-p it) projectile-rails-stylesheet-dirs)))
-
-
 (defun projectile-rails-set-fixture-dirs ()
   (setq-local
    projectile-rails-fixture-dirs
@@ -1833,7 +1824,6 @@ is slow on a long word.")
   :lighter " Rails"
   (when projectile-rails-mode
     (and projectile-rails-add-keywords (projectile-rails-add-keywords-for-file-type))
-    (projectile-rails-set-assets-dirs)
     (projectile-rails-set-fixture-dirs)))
 
 ;;;###autoload

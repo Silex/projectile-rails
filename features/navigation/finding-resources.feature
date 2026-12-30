@@ -108,3 +108,9 @@ Feature: Finding resources
     And file "app/assets/stylesheets/foo.css" exists
     When I run command "projectile-rails-find-stylesheet" selecting "foo"
     Then I am in file "app/assets/stylesheets/foo.css"
+
+  Scenario: Finding a stylesheet in a directory created after turning on the mode
+    And directory "public/stylesheets/" exists
+    And file "public/stylesheets/late.css" exists
+    When I run command "projectile-rails-find-stylesheet" selecting "late"
+    Then I am in file "public/stylesheets/late.css"
