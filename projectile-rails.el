@@ -1666,7 +1666,10 @@ Comint does not see the output of a compilation."
   "Find file and goto line as described by BUTTON.
 The file is relative to the directory of the gem when BUTTON has one."
   (let* ((gem (button-get button 'gem))
-         (file (expand-file-name (button-get button 'file) (and gem (projectile-rails--gem-path gem)))))
+         (name (button-get button 'file))
+         (file (if (file-name-absolute-p name)
+                   (projectile-rails--on-host name)
+                 (expand-file-name name (and gem (projectile-rails--gem-path gem))))))
     (unless (file-exists-p file)
       (user-error "File %s does not exist" file))
     (find-file file))

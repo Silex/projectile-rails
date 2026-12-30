@@ -210,6 +210,11 @@ The server prints more lines than that, one at a time."
                      (projectile-rails-test-server-links "  from (/home/me/c++/app/models/user.rb:12:in 'name')"))
              (expect '(("c:/shop/app/models/user.rb" "12"))
                      (projectile-rails-test-server-links "c:/shop/app/models/user.rb:12:in 'name'")))
+       (desc "clicking a link of an application on another host"
+             (expect "/ssh:web:/shop/app/models/user.rb"
+                     (projectile-rails-test-visited-from-log "/ssh:web:/shop/" "/shop/app/models/user.rb:1:in 'name'"))
+             (expect "/ssh:web:/shop/app/models/user.rb"
+                     (projectile-rails-test-visited-from-log "/ssh:web:/shop/" "app/models/user.rb:1:in 'name'")))
        (desc "clicking a link"
              (expect '("gems/rack/lib/rack/etag.rb" 2)
                      (projectile-rails-test-click-server-link "gems/rack/lib/rack/etag.rb:2:in 'call'"))
