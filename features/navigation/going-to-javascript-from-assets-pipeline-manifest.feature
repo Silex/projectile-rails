@@ -61,3 +61,32 @@ Scenario: Going to file in lib/assets/bar directory from: //= require bar/baz
     And I place the cursor between "ba" and "z"
     When I run "projectile-rails-goto-file-at-point"
     Then I am in file "lib/assets/javascripts/bar/baz.js"
+
+Scenario: Going to file from: //= require user, next to a file whose name ends the same
+    Given file "app/assets/javascripts/admin_user.js" exists
+    And directory "app/assets/javascripts/admin/" exists
+    And file "app/assets/javascripts/admin/user.js" exists
+    And file "app/assets/javascripts/user.js" exists
+    And I open the app file "app/assets/javascripts/application.js"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+     //= require user
+    """
+    And I place the cursor between "use" and "r"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/assets/javascripts/user.js"
+
+Scenario: Going to file next to the manifest from: //= require ./user
+    Given directory "app/assets/javascripts/admin/" exists
+    And file "app/assets/javascripts/admin/user.js" exists
+    And file "app/assets/javascripts/user.js" exists
+    And I open the app file "app/assets/javascripts/admin/application.js"
+    And I turn on projectile-rails-mode
+    And I clear the buffer and insert:
+    """
+     //= require ./user
+    """
+    And I place the cursor between "use" and "r"
+    When I run "projectile-rails-goto-file-at-point"
+    Then I am in file "app/assets/javascripts/admin/user.js"
