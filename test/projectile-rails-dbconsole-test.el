@@ -32,6 +32,20 @@ there is an error."
        (projectile-rails-dbconsole)
        command))))
 
+(defun projectile-rails-test-program-after-failed-dbconsole ()
+  "Run dbconsole with a program that does not exist.
+Return its error, and the PostgreSQL program that is set after it."
+  (let ((projectile-rails-custom-dbconsole-command "missing-rails dbconsole")
+        (sql-postgres-program "psql"))
+    (with-mock
+     (stub projectile-rails-root => temporary-file-directory)
+     (stub projectile-rails--choose-env => "development")
+     (stub projectile-rails--determine-sql-product => 'postgres)
+     (list (condition-case err
+               (projectile-rails-dbconsole)
+             (error (and (string-match-p "missing-rails" (error-message-string err)) 'missing-program)))
+           sql-postgres-program))))
+
 (expectations
  (desc "projectile-rails--determine-sql-product"
        (desc "the file that rails new creates"
@@ -70,4 +84,7 @@ production:
                      (projectile-rails-test-sql-product "development: [\n"))))
  (desc "projectile-rails-dbconsole with a custom command"
        (expect '("bin/rails" "dbconsole")
-               (projectile-rails-test-dbconsole-command "bin/rails dbconsole"))))
+               (projectile-rails-test-dbconsole-command "bin/rails dbconsole")))
+ (desc "projectile-rails-dbconsole with a program that does not exist"
+       (expect '(missing-program "psql")
+               (projectile-rails-test-program-after-failed-dbconsole))))

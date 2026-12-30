@@ -984,9 +984,11 @@ The buffer for interacting with SQL client is created via
      (cl-flet ((set-features (features)
                  (cl-loop for (feature value) in features
                           do (sql-set-product-feature product feature value))))
-       (set-features features)
-       (sql-product-interactive product)
-       (set-features original-features)))))
+       (unwind-protect
+           (progn
+             (set-features features)
+             (sql-product-interactive product))
+         (set-features original-features))))))
 
 (defun projectile-rails--auto-insert-setup-p (current-project-cond)
   "Check if Auto-insert mode is active.
