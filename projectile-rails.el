@@ -1229,8 +1229,11 @@ Will try to look for a template or partial file, and assets file."
            thereis (funcall f name line)))))
 
 (defun projectile-rails-classify (name)
-  "Split NAME by '/' character and classify each of the element."
-  (--map (mapconcat #'upcase-initials (split-string it "_") "") (split-string name "/")))
+  "Split NAME by '/' character and classify each of the element.
+The words that are acronyms of the application are written like them."
+  (let ((acronyms (--map (cons (downcase it) it) (projectile-rails--acronyms))))
+    (--map (mapconcat (lambda (word) (or (cdr (assoc word acronyms)) (upcase-initials word))) (split-string it "_") "")
+           (split-string name "/"))))
 
 (defun projectile-rails--acronyms ()
   "Return the acronyms that the application declares, such as \"OAuth\"."

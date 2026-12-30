@@ -40,6 +40,11 @@
  (desc "projectile-rails-classify"
        (expect '("Admin" "OrderItem")
                (projectile-rails-classify "admin/order_item"))
+       (desc "acronyms of the application"
+             (expect '("API" "OAuthToken")
+                     (with-mock
+                      (stub projectile-rails--acronyms => '("OAuth" "API"))
+                      (projectile-rails-classify "api/oauth_token"))))
        (desc "when the underscore is a part of a word"
              (expect '("Admin" "OrderItem")
                      (with-temp-buffer
