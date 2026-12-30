@@ -699,49 +699,49 @@ ARG is passed straight to function `rake-find-task'."
   "Find a model for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/models/"
-                                          "${singular}\\.rb$"
+                                          "^\\(\\(?:.+/\\)?${singular}\\)\\.rb$"
                                           'projectile-rails-find-model))
 
 (defun projectile-rails-find-current-controller ()
   "Find a controller for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/controllers/"
-                                          "\\(.*${plural}\\)_controller\\.rb$"
+                                          "^\\(\\(?:.+/\\)?${plural}\\)_controller\\.rb$"
                                           'projectile-rails-find-controller))
 
 (defun projectile-rails-find-current-serializer ()
   "Find a serializer for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/serializers/"
-                                          "\\(.*${singular}\\)_serializer\\.rb$"
+                                          "^\\(\\(?:.+/\\)?${singular}\\)_serializer\\.rb$"
                                           'projectile-rails-find-serializer))
 
 (defun projectile-rails-find-current-view ()
   "Find a template for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/views/"
-                                          "${plural}/\\(.+\\)$"
+                                          "^\\(?:${plural}/\\(?1:.+\\)\\|\\(?1:.+/${plural}/.+\\)\\)$"
                                           'projectile-rails-find-view))
 
 (defun projectile-rails-find-current-helper ()
   "Find a helper for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/helpers/"
-                                          "\\(${plural}_helper\\)\\.rb$"
+                                          "^\\(\\(?:.+/\\)?${plural}_helper\\)\\.rb$"
                                           'projectile-rails-find-helper))
 
 (defun projectile-rails-find-current-javascript ()
   "Find a javascript for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/assets/javascripts/"
-                                          "\\(.*${plural}\\)${projectile-rails-javascript-re}"
+                                          "^\\(\\(?:.+/\\)?${plural}\\)${projectile-rails-javascript-re}"
                                           'projectile-rails-find-javascript))
 
 (defun projectile-rails-find-current-stylesheet ()
   "Find a stylesheet for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "app/assets/stylesheets/"
-                                          "\\(.*${plural}\\)${projectile-rails-stylesheet-re}"
+                                          "^\\(\\(?:.+/\\)?${plural}\\)${projectile-rails-stylesheet-re}"
                                           'projectile-rails-find-stylesheet))
 
 (defun projectile-rails-find-current-spec ()
@@ -761,14 +761,14 @@ ARG is passed straight to function `rake-find-task'."
   (interactive)
   (projectile-rails-find-current-resource
    (cl-first projectile-rails-fixture-dirs)
-   "\\(?:${singular}\\(?:_fabricator\\)?\\|${plural}\\)\\.\\(?:yml\\|rb\\)"
+   "^\\(\\(?:.+/\\)?\\(?:${singular}\\(?:_fabricator\\)?\\|${plural}\\)\\)\\.\\(?:yml\\|rb\\)$"
    'projectile-rails-find-fixture))
 
 (defun projectile-rails-find-current-migration ()
   "Find a migration for the current resource."
   (interactive)
   (projectile-rails-find-current-resource "db/migrate/"
-                                          "[0-9]\\{14\\}.*_\\(${plural}\\|${singular}\\).*\\.rb$"
+                                          "^\\([0-9]\\{14\\}.*_\\(?:${plural}\\|${singular}\\)\\(?:_.*\\)?\\)\\.rb$"
                                           'projectile-rails-find-migration))
 
 (defcustom projectile-rails-resource-name-re-list

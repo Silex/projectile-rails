@@ -63,3 +63,53 @@ Feature: Finding current resource
     And I turn on projectile-rails-mode
     When I run command "projectile-rails-find-current-model" selecting "user"
     Then I am in file "app/models/user.rb"
+
+  Scenario: Finding current model next to a model whose name ends the same
+    Given file "app/models/user.rb" exists
+    And file "app/models/vip_user.rb" exists
+    And I open the app file "app/controllers/users_controller.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-model"
+    Then I am in file "app/models/user.rb"
+
+  Scenario: Finding current model when a namespace has one too
+    Given file "app/models/group.rb" exists
+    And file "app/models/admin/group.rb" exists
+    And I open the app file "app/controllers/groups_controller.rb"
+    And I turn on projectile-rails-mode
+    When I run command "projectile-rails-find-current-model" selecting "admin/group"
+    Then I am in file "app/models/admin/group.rb"
+
+  Scenario: Finding current controller next to a controller whose name ends the same
+    Given file "app/controllers/vip_teams_controller.rb" exists
+    And file "app/controllers/teams_controller.rb" exists
+    And I open the app file "app/models/team.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-controller"
+    Then I am in file "app/controllers/teams_controller.rb"
+
+  Scenario: Finding current view next to views of a resource whose name ends the same
+    Given directory "app/views/teams/" exists
+    And directory "app/views/vip_teams/" exists
+    And file "app/views/teams/index.html.erb" exists
+    And file "app/views/vip_teams/index.html.erb" exists
+    And I open the app file "app/models/team.rb"
+    And I turn on projectile-rails-mode
+    When I run "projectile-rails-find-current-view"
+    Then I am in file "app/views/teams/index.html.erb"
+
+  Scenario: Finding current view when a namespace has one too
+    Given file "app/views/users/edit.html.erb" exists
+    And file "app/views/admin/users/edit.html.erb" exists
+    And I open the app file "app/models/user.rb"
+    And I turn on projectile-rails-mode
+    When I run command "projectile-rails-find-current-view" selecting "admin/users/edit.html.erb"
+    Then I am in file "app/views/admin/users/edit.html.erb"
+
+  Scenario: Finding current migration when there are several
+    Given file "db/migrate/12345678901235_create_teams.rb" exists
+    And file "db/migrate/12345678901236_add_name_to_teams.rb" exists
+    And I open the app file "app/models/team.rb"
+    And I turn on projectile-rails-mode
+    When I run command "projectile-rails-find-current-migration" selecting "12345678901235_create_teams"
+    Then I am in file "db/migrate/12345678901235_create_teams.rb"

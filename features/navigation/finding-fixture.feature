@@ -96,3 +96,12 @@ Scenario: Finding the current fabricator when using rspec
   And I turn on projectile-rails-mode
   When I run "projectile-rails-find-current-fixture"
   Then I am in file "spec/fabricators/user_fabricator.rb"
+
+Scenario: Finding the current fixture next to a fixture whose name ends the same
+  Given I open the app file "app/models/user.rb"
+  And directory "test/fixtures/" exists
+  And file "test/fixtures/users.yml" exists
+  And file "test/fixtures/vip_users.yml" exists
+  And I turn on projectile-rails-mode
+  When I run "projectile-rails-find-current-fixture"
+  Then I am in file "test/fixtures/users.yml"
