@@ -88,3 +88,13 @@ Scenario: Preferring the template next to the current one over the one in applic
   And I place the cursor between "sha" and "red"
   When I run "projectile-rails-goto-file-at-point"
   Then I am in file "app/views/users/_shared.html.erb"
+
+Scenario: Going to a template that does not exist, in a directory that does not exist
+  Given I open the app file "app/views/users/new.html.erb"
+  And I turn on projectile-rails-mode
+  And I clear the buffer and insert:
+  """
+  render 'missing/menu'
+  """
+  And I place the cursor between "me" and "nu"
+  Then running "projectile-rails-goto-file-at-point" should fail with "Could not find the html template menu"

@@ -1459,7 +1459,8 @@ If called interactively will ask user for the PARTIAL-NAME."
 (defun projectile-rails-goto-template-at-point ()
   "Visit a template or a partial under the point.
 The format is assumed to be html when nothing around the point tells it.
-If there is no such template open the directory it should be in."
+If there is no such template open the directory it should be in, when
+that exists."
   (interactive)
   (let* ((template (projectile-rails-filename-at-point))
          (dir (projectile-rails-template-dir template))
@@ -1469,9 +1470,11 @@ If there is no such template open the directory it should be in."
         (projectile-rails--goto-template-at-point (projectile-rails-expand-root "app/views/application/")
                                                   name
                                                   format)
-        (progn
-          (message "Could not find the %s template %s" format name)
-          (dired dir)))))
+        (if (file-directory-p dir)
+            (progn
+              (message "Could not find the %s template %s" format name)
+              (dired dir))
+          (user-error "Could not find the %s template %s" format name)))))
 
 (defun projectile-rails-goto-gemfile ()
   "Visit Gemfile."
