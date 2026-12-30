@@ -233,7 +233,8 @@ When set, this command will be used instead of a preloader."
 
 (defcustom projectile-rails-custom-dbconsole-command nil
   "Override the shell command used to run rails dbconsole.
-When set, this command will be used instead of a preloader."
+When set, this command will be used instead of a preloader.
+It gets the chosen environment as a last argument, like \"-e test\"."
   :group 'projectile-rails
   :type '(choice (const :tag "Default" nil) string))
 
@@ -968,7 +969,8 @@ The buffer for interacting with SQL client is created via
   (projectile-rails-with-root
    (let* ((env (projectile-rails--choose-env))
           (product (projectile-rails--determine-sql-product env))
-          (commands (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command) t))
+          (commands (-snoc (s-split " " (projectile-rails--rails-command "dbconsole" projectile-rails-custom-dbconsole-command) t)
+                           "-e" env))
           (program (car commands))
           (features `((:sqli-login ())
                       (:sqli-options ())

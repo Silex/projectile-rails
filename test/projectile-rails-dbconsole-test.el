@@ -98,8 +98,8 @@ production:
              (expect "Could not read config/database.yml"
                      (projectile-rails-test-sql-product "development: [\n"))))
  (desc "projectile-rails-dbconsole with a custom command"
-       (expect '("shop/bin/rails dbconsole")
-               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "development"))))
+       (expect '("shop/bin/rails dbconsole -e production")
+               (projectile-rails-test-dbconsoles "bin/rails dbconsole" '("shop" "production"))))
  (desc "projectile-rails-dbconsole with a program that does not exist"
        (expect '(missing-program "psql")
                (projectile-rails-test-program-after-failed-dbconsole))))
