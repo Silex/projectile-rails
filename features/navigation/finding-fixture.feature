@@ -1,4 +1,3 @@
-@finding-fixtures
 Feature: Finding a fixture file
 
 Scenario: Finding the users fixtures when using test

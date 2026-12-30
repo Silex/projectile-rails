@@ -14,6 +14,63 @@
 (defvar projectile-rails-test-app-path
   (f-canonical (concat (make-temp-file "projectile-rails-test" t) "/")))
 
+(defconst projectile-rails-test-app-files
+  '("app/"
+    "app/assets/"
+    "app/assets/javascripts/"
+    "app/assets/stylesheets/"
+    "app/models/"
+    "app/models/admin/"
+    "app/models/concerns/"
+    "app/controllers/"
+    "app/controllers/admin/"
+    "app/controllers/concerns/"
+    "app/helpers/"
+    "app/views/"
+    "app/views/users/"
+    "app/views/admin/"
+    "app/views/admin/users/"
+    "app/views/layouts/"
+    "app/views/application/"
+    "app/javascript/"
+    "app/javascript/packs/"
+    "app/jobs/"
+    "app/jobs/admin/"
+    "app/mailers/"
+    "config/"
+    "config/environments/"
+    "config/environment.rb"
+    "config/initializers/"
+    "config/locales/"
+    "config/webpack/"
+    "config/webpack/configuration.js"
+    "db/"
+    "db/migrate/"
+    "lib/"
+    "lib/admin/"
+    "lib/assets/"
+    "lib/assets/javascripts/"
+    "lib/assets/stylesheets/"
+    "public/"
+    "public/javascripts/"
+    "log/"
+    "spec/"
+    "spec/lib/"
+    "spec/models/"
+    "spec/controllers/"
+    "spec/controllers/admin/"
+    "test/"
+    "test/controllers/"
+    "features/"
+    "tmp/"
+    "vendor/"
+    "vendor/engine/"
+    "package.json"
+    "Gemfile"
+    "Rakefile"
+    "config/routes.rb")
+  "The files and directories of the application at the start of a scenario.")
+
 (defvar projectile-rails-test-spring-pid-file
   (concat
    temporary-file-directory
@@ -54,19 +111,11 @@ end")
     (set-file-modes bundle #o755)
     (setenv "PATH" (concat dir path-separator (getenv "PATH")))))
 
-(defun delete-fixture-files ()
-  (let* ((files '("spec/fixtures/" "spec/factories/" "spec/fabricators/"
-                  "test/fixtures/" "test/factories/" "test/fabricators/"))
-         (fullpath (--map (f-expand it projectile-rails-test-app-path) files))
-         (file-in-directory (cl-first (--filter (f-exists? it) fullpath))))
-    (when file-in-directory
-      ;; A buffer left visiting a deleted fixture makes a later `find-file'
-      ;; of the recreated file ask whether to reread it from disk.
-      (--each (buffer-list)
-        (let ((file (buffer-file-name it)))
-          (when (and file (file-in-directory-p file file-in-directory))
-            (kill-buffer it))))
-      (f-delete file-in-directory t))))
+(defun projectile-rails-test-reset-app ()
+  "Delete the files that the previous scenario left in the application."
+  (--each (directory-files projectile-rails-test-app-path t directory-files-no-dot-files-regexp)
+    (f-delete it t))
+  (mapc #'projectile-rails-test-touch-file projectile-rails-test-app-files))
 
 (require 'espuds)
 (require 'ert)
@@ -79,86 +128,33 @@ end")
  (require 'rspec-mode)
  (require 'projectile-rails)
 
- (make-temp-file projectile-rails-test-app-path t)
- (cl-loop for path in `("app/"
-                     "app/assets/"
-                     "app/assets/javascripts/"
-                     "app/assets/stylesheets/"
-                     "app/models/"
-                     "app/models/admin/"
-                     "app/models/concerns/"
-                     "app/controllers/"
-                     "app/controllers/admin/"
-                     "app/controllers/concerns/"
-                     "app/helpers/"
-                     "app/views/"
-                     "app/views/users/"
-                     "app/views/admin/"
-                     "app/views/admin/users/"
-                     "app/views/layouts/"
-                     "app/views/application/"
-                     "app/javascript/"
-                     "app/javascript/packs/"
-                     "app/jobs/"
-                     "app/jobs/admin/"
-                     "app/mailers/"
-                     "config/"
-                     "config/environments/"
-                     "config/environment.rb"
-                     "config/initializers/"
-                     "config/locales/"
-                     "config/webpack/"
-                     "config/webpack/configuration.js"
-                     "db/"
-                     "db/migrate/"
-                     "lib/"
-                     "lib/admin/"
-                     "lib/assets/"
-                     "lib/assets/javascripts/"
-                     "lib/assets/stylesheets/"
-                     "public/"
-                     "public/javascripts/"
-                     "log/"
-                     "spec/"
-                     "spec/lib/"
-                     "spec/models/"
-                     "spec/controllers/"
-                     "spec/controllers/admin/"
-                     "test/"
-                     "test/controllers/"
-                     "features/"
-                     "tmp/"
-                     "vendor/"
-                     "vendor/engine/"
-                     "package.json"
-                     "Gemfile"
-                     "Rakefile"
-                     "config/routes.rb"
-                     ,(concat temporary-file-directory "spring/"))
-       do (projectile-rails-test-touch-file path))
+ (projectile-rails-test-touch-file (concat temporary-file-directory "spring/"))
 
  (setq kill-buffer-query-functions nil
        projectile-completion-system 'default
        projectile-indexing-method 'native
        projectile-rails-expand-snippet nil)
- (yas-global-mode)
-
- (cd projectile-rails-test-app-path))
+ (yas-global-mode))
 
 (Before
- (cl-loop for file in (list projectile-rails-test-spring-pid-file
-                         projectile-rails-test-zeus-pid-file
-                         (concat projectile-rails-test-zeus-pid-file "s"))
-       do (when (f-exists? file) (f-delete file)))
+ (projectile-rails-test-reset-app)
+ (switch-to-buffer "*scratch*")
+ (cd projectile-rails-test-app-path)
+ (when (f-exists? projectile-rails-test-spring-pid-file)
+   (f-delete projectile-rails-test-spring-pid-file))
  (setq projectile-rails-zeus-sock nil)
  (setenv "ZEUSSOCK" nil))
 
 (After
  (yas-exit-all-snippets)
  (auto-insert-mode -1)
+ ;; A buffer left visiting a file makes a later `find-file' ask whether to
+ ;; reread it from disk.
  (--each (buffer-list)
    (with-current-buffer it
-     (when projectile-rails-mode
+     (when (or projectile-rails-mode
+               (and (or buffer-file-name (derived-mode-p 'dired-mode))
+                    (file-in-directory-p default-directory projectile-rails-test-app-path)))
        ;; Internal buffers such as " *load*" are still in use by ecukes.
        (if (string-prefix-p " " (buffer-name))
            (projectile-rails-mode -1)
@@ -169,9 +165,6 @@ end")
  ;;some scenario is hanging when spring executable is present
  (start-process-shell-command "spring" nil "spring stop")
  (delete-directory projectile-rails-test-app-path t))
-
-(After "@finding-fixtures"
-       (delete-fixture-files))
 
 (After "@generator-question"
        (setq projectile-rails-custom-generate-command nil))
